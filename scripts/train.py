@@ -4,6 +4,7 @@ import torch
 from accelerate.logging import get_logger
 
 from pointact.model.backbone.qwen2_5_vl.modeling_qwen2_5_vl import Qwen2_5_VLForConditionalGeneration
+from pointact.model.vla_pointact.modeling_vla_pointact import is_new_module_param, split_new_module_keys
 from pointact.train.pipeline_config import TrainPipelineConfig
 from pointact.train.script_utils import (
     has_resume_checkpoint,
@@ -58,16 +59,54 @@ def build_fresh_model(recipe: TrainRecipe, training_args: TrainPipelineConfig, c
     return model_class(config, vlm_backbone=vlm_backbone)
 
 
+def log_warmstart_keys(loading_info) -> None:
+    missing = list(loading_info.get("missing_keys", []))
+    unexpected = sorted(loading_info.get("unexpected_keys", []))
+    new_keys, other_missing = split_new_module_keys(missing)
+    logger.info(
+        f"warm-start: {len(new_keys)} new-module keys missing (expected: lang_pool / point CA), "
+        f"{len(other_missing)} other missing, {len(unexpected)} unexpected",
+        main_process_only=True,
+    )
+    for k in new_keys:
+        logger.info(f"  [missing/new] {k}", main_process_only=True)
+    for k in other_missing:
+        logger.warning(f"  [missing/UNEXPECTED] {k}", main_process_only=True)
+    for k in unexpected:
+        logger.warning(f"  [unexpected] {k}", main_process_only=True)
+
+
 def build_model(recipe: TrainRecipe, training_args: TrainPipelineConfig, compute_dtype: torch.dtype):
     if training_args.model_name_or_path is None:
         return build_fresh_model(recipe, training_args, compute_dtype)
 
+    # Warm-start: config comes from the checkpoint, so new options are passed as overrides
+    # (missing weights = new zero-init modules, loaded with strict=False semantics).
+    overrides = {}
+    if training_args.ptv3_enc_patch_size is not None:
+        overrides["ptv3_enc_patch_size"] = tuple(training_args.ptv3_enc_patch_size)
+    if training_args.use_lang_window_pool:
+        overrides["use_lang_window_pool"] = True
+    if training_args.lang_pool_v2:
+        overrides["lang_pool_v2"] = True
+    if training_args.use_gated_point_ca:
+        overrides.update(
+            use_gated_point_ca=True,
+            ptv3_apply_point_ca=True,
+            point_ca_stages=tuple(training_args.point_ca_stages),
+        )
+    if training_args.point_ca_gate_init != 0.0:
+        overrides["point_ca_gate_init"] = float(training_args.point_ca_gate_init)
+
     model_class = _import_object(recipe.model_class)
-    model = model_class.from_pretrained(
+    model, loading_info = model_class.from_pretrained(
         training_args.model_name_or_path,
         dtype=compute_dtype,
         attn_implementation=training_args.attn_implementation,
+        output_loading_info=True,
+        **overrides,
     )
+    log_warmstart_keys(loading_info)
     # Rewrite the action chunk size
     model.config.action_chunk_size = training_args.chunk_size
     return model
@@ -184,6 +223,24 @@ def train():
     smart_tokenizer_and_embedding_resize(processor, model)
     # Freeze the vlm or not
     configure_vlm(model.vlm_backbone, training_args, compute_dtype, training_args.device)
+    if training_args.freeze_backbone_for_new_modules:
+        trainable_names = []
+        trainable_numel = 0
+        for name, param in model.named_parameters():
+            keep = is_new_module_param(name)
+            param.requires_grad = keep
+            if keep:
+                trainable_names.append(name)
+                trainable_numel += param.numel()
+        logger.info(
+            f"[freeze_backbone_for_new_modules=True] {len(trainable_names)} tensors "
+            f"({trainable_numel:,} params) trainable; all other params frozen.",
+            main_process_only=True,
+        )
+        for sample_name in trainable_names[:10]:
+            logger.info(f"  [trainable] {sample_name}", main_process_only=True)
+        if len(trainable_names) > 10:
+            logger.info(f"  ... (+{len(trainable_names) - 10} more; last: {trainable_names[-1]})", main_process_only=True)
     
     model = apply_lora(model, training_args, compute_dtype)
 

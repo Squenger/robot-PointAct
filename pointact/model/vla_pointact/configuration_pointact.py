@@ -30,6 +30,7 @@ class VLAEncDec3DModelConfig(PretrainedConfig):
         flow_matching_loss="x-loss",    # v-loss, x-loss 
         time_embed_size=512,
         ptv3_patch_size=1024,
+        ptv3_enc_patch_size=None,
         ptv3_enc_mode=True,
         ptv3_enc_channels=(32, 64, 128, 256, 512),
         ptv3_enc_depths=(2, 2, 2, 6, 2),
@@ -41,6 +42,11 @@ class VLAEncDec3DModelConfig(PretrainedConfig):
         ptv3_apply_point_ca=False,
         ptv3_input_channels=6,
         ptv3_backend="concerto",
+        use_lang_window_pool=False,
+        lang_pool_v2=False,
+        use_gated_point_ca=False,
+        point_ca_stages=(3, 4),
+        point_ca_gate_init=0.0,
         action_regression_loss="l2",
         action_head_pos_center="moe", 
         regression_head_heatmap_temp=0.1,
@@ -71,6 +77,7 @@ class VLAEncDec3DModelConfig(PretrainedConfig):
 
         self.ctx_embed_size = ctx_embed_size
         self.ptv3_patch_size = ptv3_patch_size
+        self.ptv3_enc_patch_size = tuple(ptv3_enc_patch_size) if ptv3_enc_patch_size is not None else None
         self.ptv3_enc_mode = ptv3_enc_mode
         self.ptv3_enc_channels = ptv3_enc_channels
         self.ptv3_enc_depths = ptv3_enc_depths
@@ -81,6 +88,12 @@ class VLAEncDec3DModelConfig(PretrainedConfig):
         self.ptv3_input_channels = ptv3_input_channels
         self.ptv3_apply_point_ca = ptv3_apply_point_ca
         self.ptv3_backend = ptv3_backend
+        # Step 1 / Step 1 v2 architecture options (all legacy-default -> identical to previous checkpoints)
+        self.use_lang_window_pool = use_lang_window_pool
+        self.lang_pool_v2 = lang_pool_v2
+        self.use_gated_point_ca = use_gated_point_ca
+        self.point_ca_stages = tuple(point_ca_stages)
+        self.point_ca_gate_init = float(point_ca_gate_init)
 
         # classification head
         self.ptv3_clf_head_pos_bins = ptv3_clf_head_pos_bins

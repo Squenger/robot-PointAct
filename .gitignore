@@ -215,13 +215,27 @@ cython_debug/
 # PyPI configuration file
 .pypirc
 
-# additional ignores — heavy artifacts (weights, videos, local data)
-*.pot
-*.mp4
-*.pth
-*.pt
-*.ckpt
-*.safetensors
-*.bin
+# additional ignores — heavy artifacts (weights, videos, plots, logs, local data)
 storage/
 results/
+visualisation/result/
+LIBERO/
+runs/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.log
+*.out
+*.mp4
+*.avi
+*.gif
+*.png
+*.jpg
+*.npz
+*.npy
+*.safetensors
+*.pth
+*.pt
+*.bin
+*.ckpt
+*.pot

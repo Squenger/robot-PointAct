@@ -38,8 +38,10 @@ class MultiLeRobotDataset(BaseMultiLeRobotDataset):
         video_backend: str | None = None,
         chunk_size: int = 32,
         max_state_dim: int = 64,
+        point_dropout_kwargs: dict | None = None,
         **kwargs: Any,
     ):
+        self.point_dropout_kwargs = point_dropout_kwargs
         self.data_configs = data_configs
         self.chunk_size = chunk_size
         self.max_state_dim = max_state_dim
@@ -75,6 +77,7 @@ class MultiLeRobotDataset(BaseMultiLeRobotDataset):
             download_videos=download_videos,
             video_backend=video_backend,
             chunk_size=chunk_size,
+            point_dropout_kwargs=self.point_dropout_kwargs,
         )
 
         indices = range(len(self.data_configs))
@@ -220,6 +223,7 @@ def load_single_lerobot_dataset(
     download_videos: bool = True,
     video_backend: str | None = None,
     chunk_size: int = 32,
+    point_dropout_kwargs: dict | None = None,
 ):
     """load a single lerobot dataset"""
     # try:
@@ -244,6 +248,8 @@ def load_single_lerobot_dataset(
     })
 
     dataset_cls = get_robot_dataset_class(data_config.class_name)
+    if point_dropout_kwargs and getattr(dataset_cls, "supports_point_dropout", False):
+        dataset_args.update(point_dropout_kwargs)
     dataset = dataset_cls(**dataset_args)
     # except Exception as e:
     #     print(f"[warn] read dataset {data_config.repo_id} failed, skipped!")

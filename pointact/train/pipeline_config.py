@@ -45,6 +45,7 @@ class TrainPipelineConfig(TrainingArguments):
     ctx_embed_size: int = field(default=256)
     time_embed_size: int = field(default=256)
     ptv3_patch_size: int = field(default=1024)
+    ptv3_enc_patch_size: List[int] | None = field(default=None)
     ptv3_enc_mode: bool = field(default=True)
     ptv3_enc_channels: List[int] = field(default_factory=lambda: [64, 128, 256, 384, 512])
     ptv3_enc_depths: List[int] = field(default_factory=lambda: [2, 2, 2, 6, 2])
@@ -55,6 +56,22 @@ class TrainPipelineConfig(TrainingArguments):
     ptv3_apply_point_ca: bool = field(default=True)
     ptv3_input_channels: int = field(default=6)
     ptv3_backend: str = field(default="concerto")
+    # Step 1 / Step 1 v2 options (concerto + VLAEncDec3DWithAction* only).
+    use_lang_window_pool: bool = field(default=False)   # language-guided pooling over action windows
+    lang_pool_v2: bool = field(default=False)           # v2: LayerNorm + std=0.02 init + learnable logit_scale
+    use_gated_point_ca: bool = field(default=False)     # gated point-to-VLM cross-attention (needs ptv3_apply_point_ca)
+    point_ca_stages: List[int] = field(default_factory=lambda: [3, 4])  # encoder stages with point CA
+    point_ca_gate_init: float = field(default=0.0)      # initial value of point_ca_gate (0.0 legacy, e.g. 0.10 v2)
+    freeze_backbone_for_new_modules: bool = field(default=False)  # Phase 1: train only lang_pool + point_ca
+    new_modules_lr: float | None = field(default=None)            # dedicated AdamW LR for lang_pool + point_ca
+    new_modules_weight_decay: float = field(default=0.0)          # dedicated AdamW weight_decay for new modules
+    # Step 2: Semantic Point-Dropout (3D-only train augmentation; the 2D RGB image is never modified)
+    use_semantic_point_dropout: bool = field(default=False)
+    point_dropout_prob: float = field(default=0.4)          # P(augmentation triggers) -> 60% of samples stay clean
+    point_dropout_radius_min: float = field(default=0.04)   # meters
+    point_dropout_radius_max: float = field(default=0.10)   # meters
+    point_dropout_num_spheres: int = field(default=2)       # mode A: 1..N spheres
+    point_jitter_std: float = field(default=0.006)          # mode B: xyz noise std upper bound (meters)
     # initialize the point cloud transformer v3
     ptv3_init_ckpt_file: str = field(default=None)
 
@@ -130,6 +147,14 @@ class TrainPipelineConfig(TrainingArguments):
         if self.train_lerobot_only and self.train_mm_only:
             self.train_mm_only = False
             warnings.warn("`train_mm_only` is set to False when `train_lerobot_only` is True.", stacklevel=2)
+
+        if self.use_semantic_point_dropout:
+            if not 0.0 <= self.point_dropout_prob <= 1.0:
+                raise ValueError(f"point_dropout_prob must be in [0, 1], got {self.point_dropout_prob}")
+            if not 0.0 < self.point_dropout_radius_min <= self.point_dropout_radius_max:
+                raise ValueError("require 0 < point_dropout_radius_min <= point_dropout_radius_max")
+            if self.point_dropout_num_spheres < 1 or self.point_jitter_std < 0:
+                raise ValueError("point_dropout_num_spheres must be >= 1 and point_jitter_std >= 0")
 
         if self.lora_enable and not self.freeze_llm:
             self.freeze_llm = True

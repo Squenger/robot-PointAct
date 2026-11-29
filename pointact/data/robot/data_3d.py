@@ -18,6 +18,8 @@ from pointact.data.transforms.pointcloud import (
     random_rotate_point_around_z,
     random_rotate_quat_around_z,
     random_rotate_delta_quat_around_z,
+    SemanticPointDropoutConfig,
+    semantic_point_dropout,
 )
 
 msgpack_numpy.patch()
@@ -60,6 +62,9 @@ class LeRobotPointCloudDataset(LeRobotDatasetMixin):
         max_npoints: int = 4096,
         augment_pc_rot: int = 0,
         point_cloud_dirname: str | None = None,
+        # Step 2: Semantic Point-Dropout (3D only, train only). None / is_train=False => disabled (bit-identical).
+        semantic_point_dropout: dict | None = None,
+        is_train: bool = True,
         **kwargs,
     ):
         super().__init__(
@@ -89,6 +94,11 @@ class LeRobotPointCloudDataset(LeRobotDatasetMixin):
         self.points_workspace = points_workspace
         self.max_npoints = max_npoints
         self.augment_pc_rot = augment_pc_rot
+        self.point_dropout_cfg = (
+            SemanticPointDropoutConfig.from_dict(semantic_point_dropout)
+            if (semantic_point_dropout is not None and is_train)
+            else None
+        )
 
         assert point_cloud_dirname is not None
         self.point_cloud_dir = os.path.join(self.root, point_cloud_dirname)
@@ -154,6 +164,7 @@ class LeRobotPointCloudDataset(LeRobotDatasetMixin):
         point_cloud = self.load_point_cloud(ep_idx, frame_idx)
         point_cloud = self.filter_point_cloud_by_workspace(point_cloud)
         point_cloud = self.augment_point_cloud(point_cloud, item)
+        point_cloud = self.apply_semantic_point_dropout(point_cloud, item)
         point_cloud = self.center_point_cloud(point_cloud, item)
         item[OBS_POINTS] = torch.from_numpy(point_cloud)
 
@@ -234,6 +245,17 @@ class LeRobotPointCloudDataset(LeRobotDatasetMixin):
                 else:
                     item[ACTION][:, 3:7] = random_rotate_quat_around_z(item[ACTION][:, 3:7], angle)
 
+        return point_cloud
+
+    supports_point_dropout = True
+
+    def apply_semantic_point_dropout(self, point_cloud: np.ndarray, item: dict):
+        # Called after rotation aug and before centering: xyz and state[:3] share the same (world) frame.
+        # Only the (N, 6) point cloud is modified: the RGB image(s) in `item` are never touched.
+        if self.point_dropout_cfg is None:
+            return point_cloud
+        ee_pos = item[OBS_STATE][:3].numpy() if self.is_action_eef else None
+        point_cloud, _ = semantic_point_dropout(point_cloud, self.point_dropout_cfg, ee_pos=ee_pos)
         return point_cloud
 
     def center_point_cloud(self, point_cloud: np.ndarray, item: dict):

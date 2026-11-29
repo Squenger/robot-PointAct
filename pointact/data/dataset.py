@@ -192,12 +192,27 @@ class SupervisedDataset(Dataset):
         else:
             image_transforms = None
 
+        # Step 2: Semantic Point-Dropout. Only forwarded when enabled -> default path is unchanged.
+        point_dropout_kwargs = None
+        if args.use_semantic_point_dropout:
+            point_dropout_kwargs = {
+                "is_train": True,
+                "semantic_point_dropout": {
+                    "prob": args.point_dropout_prob,
+                    "radius_min": args.point_dropout_radius_min,
+                    "radius_max": args.point_dropout_radius_max,
+                    "num_spheres": args.point_dropout_num_spheres,
+                    "jitter_std": args.point_jitter_std,
+                },
+            }
+
         return MultiLeRobotDataset(
             data_configs=data_configs.lerobot_datasets,
             image_transforms=image_transforms,
             video_backend=args.lerobot_data_video_backend,
             chunk_size=args.chunk_size,
             max_state_dim=args.max_state_dim,
+            point_dropout_kwargs=point_dropout_kwargs,
         )
 
     @staticmethod

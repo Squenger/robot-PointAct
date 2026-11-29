@@ -51,10 +51,13 @@ class ClientArgs:
     port: int = 5555
 
     # Perturbation parameters
-    perturb_type: str = "none"  # none, object_shift, action_noise, combined
+    perturb_type: str = "none"  # none, object_shift, action_noise, combined, point_occlusion
     shift_mag: float = 0.05
     action_noise_std: float = 0.30
     action_noise_duration: int = 6
+    # 3D point-cloud occlusion stress test (only when perturb_type == "point_occlusion"; RGB image untouched)
+    point_occlusion_radius: float = 0.07  # sphere radius (m)
+    point_occlusion_spheres: int = 2  # 1..N spheres per server call
 
     # Adaptive horizon parameters
     adaptive_mode: str = "fixed"  # fixed, adaptive
@@ -159,7 +162,10 @@ def main(args: ClientArgs) -> None:
         shift_mag=args.shift_mag,
         action_noise_std=args.action_noise_std,
         action_noise_duration=args.action_noise_duration,
+        point_occlusion_radius=args.point_occlusion_radius,
+        point_occlusion_spheres=args.point_occlusion_spheres,
     )
+    occ_stats = collections.Counter()  # only filled for perturb_type == "point_occlusion"
     monitor = AdaptiveHorizonMonitor(
         mode=args.adaptive_mode,
         delta_action=args.delta_action,
@@ -280,6 +286,23 @@ def main(args: ClientArgs) -> None:
                                 ]
 
                         points_workspace = libero_env.get_points_workspace(obs)
+
+                        if perturber.occludes_points and args.use_depth:
+                            occluded, occ_event = perturber.occlude_points(
+                                {
+                                    "front": batch["observation.points.front"][0],
+                                    "wrist": batch["observation.points.wrist"][0],
+                                },
+                                points_workspace,
+                                obs["table_height"],
+                            )
+                            batch["observation.points.front"] = [occluded["front"]]
+                            batch["observation.points.wrist"] = [occluded["wrist"]]
+                            occ_stats["calls"] += 1
+                            occ_stats["calls_with_occlusion"] += int(occ_event["spheres"] > 0)
+                            occ_stats["spheres"] += occ_event["spheres"]
+                            occ_stats["removed_points"] += occ_event["removed"]
+                            occ_stats["valid_points"] += occ_event["n_valid"]
 
                         ov_out = policy_client.get_action(
                             batch,
@@ -441,6 +464,17 @@ def main(args: ClientArgs) -> None:
         "per_task": per_task_stats,
         "per_episode": per_episode_stats,
     }
+
+    if perturber.occludes_points:  # key only present for this regime -> other summaries are unchanged
+        n_calls = max(1, occ_stats["calls"])
+        summary["point_occlusion"] = {
+            "radius": args.point_occlusion_radius,
+            "max_spheres": args.point_occlusion_spheres,
+            "calls": occ_stats["calls"],
+            "calls_with_occlusion_rate": occ_stats["calls_with_occlusion"] / n_calls,
+            "avg_spheres_per_call": occ_stats["spheres"] / n_calls,
+            "avg_removed_fraction": occ_stats["removed_points"] / max(1, occ_stats["valid_points"]),
+        }
 
     logging.info("\n=== FINAL SUMMARY ===")
     logging.info(

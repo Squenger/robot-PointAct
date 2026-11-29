@@ -13,9 +13,16 @@ class LiberoPerturber:
         fallback_step_range: tuple[int, int] = (35, 65),
         action_noise_std: float = 0.30,
         action_noise_duration: int = 6,
+        point_occlusion_radius: float = 0.07,
+        point_occlusion_spheres: int = 2,
     ):
-        assert perturb_type in ["none", "object_shift", "action_noise", "combined"]
+        assert perturb_type in ["none", "object_shift", "action_noise", "combined", "point_occlusion"]
         self.perturb_type = perturb_type
+        # 3D point-cloud occlusion (only used when perturb_type == "point_occlusion"; never touches the RGB image)
+        self.point_occlusion_radius = point_occlusion_radius
+        self.point_occlusion_spheres = point_occlusion_spheres
+        self.episode_seed = 0
+        self.occlusion_calls = 0
         self.shift_mag = shift_mag
         self.trigger_dist = trigger_dist
         self.min_step = min_step
@@ -30,6 +37,8 @@ class LiberoPerturber:
         self.noise_bias = None
 
     def reset(self, episode_seed: int):
+        self.episode_seed = int(episode_seed)
+        self.occlusion_calls = 0  # NB: does not consume self.rng -> other regimes are unchanged
         self.rng = np.random.default_rng(episode_seed)
         self.shift_done = False
         self.fallback_shift_step = int(
@@ -93,7 +102,7 @@ class LiberoPerturber:
         Called right before libero_env.step(action).
         Returns (possibly_modified_action, event_dict_or_None).
         """
-        if self.perturb_type == "none":
+        if self.perturb_type in ("none", "point_occlusion"):  # point_occlusion acts on the point cloud only
             return action, None
 
         event = None
@@ -116,8 +125,88 @@ class LiberoPerturber:
 
         return mod_action, event
 
+    # ------------------------------------------------------------------ 3D point-cloud occlusion
+    @staticmethod
+    def _voxel_keys(xyz: np.ndarray, voxel_size: float = 0.01) -> np.ndarray:
+        """One int64 key per point = id of its voxel (cheap alternative to np.unique(axis=0))."""
+        ijk = np.floor(np.nan_to_num(xyz, nan=0.0, posinf=0.0, neginf=0.0) / voxel_size).astype(np.int64) + 1024
+        return (ijk[:, 0] * 4096 + ijk[:, 1]) * 4096 + ijk[:, 2]
 
-PerturbationManager = LiberoPerturber
+    @staticmethod
+    def _n_voxels(keys: np.ndarray) -> int:
+        return int(len(np.unique(keys))) if len(keys) else 0
+
+    @property
+    def occludes_points(self) -> bool:
+        return self.perturb_type == "point_occlusion"
+
+    def occlude_points(
+        self,
+        points: dict,
+        workspace: dict,
+        table_height: float,
+        ref_cam: str = "front",
+        table_margin: float = 0.015,
+        min_keep_abs: int = 512,
+        min_keep_frac: float = 0.40,
+    ):
+        """Deterministically hide 1..`point_occlusion_spheres` 3D spheres in the per-camera xyz maps sent to the server.
+
+        points: {cam: float array (..., 3)} world-frame xyz (never mutated; copies are returned). The RGB images are not
+        involved at all. Occluded points are moved below the workspace floor, so the server's workspace filter drops them
+        (same effect as a depth dropout) while shapes stay valid.
+        - Sphere centers: points of `ref_cam` above the table (z > table_height + margin); radius = point_occlusion_radius.
+        - Seeded by (episode_seed, call index): every model sees the same random draws for the same episode / replan call.
+        - Guard: at least max(512, 0.4 * N_valid) in-workspace points of `ref_cam` always remain (a sphere that would
+          violate it is cancelled).
+        Returns (points_out, event_dict).
+        """
+        rng = np.random.default_rng([self.episode_seed, self.occlusion_calls])
+        self.occlusion_calls += 1
+        n_target = int(rng.integers(1, self.point_occlusion_spheres + 1))
+        u_center = rng.random(max(1, self.point_occlusion_spheres))  # drawn up-front: stream independent of cloud content
+
+        xyz = np.asarray(points[ref_cam], dtype=np.float32).reshape(-1, 3)
+        with np.errstate(invalid="ignore"):
+            valid = (
+                np.isfinite(xyz).all(1)
+                & (xyz[:, 0] > workspace["X_BBOX"][0]) & (xyz[:, 0] < workspace["X_BBOX"][1])
+                & (xyz[:, 1] > workspace["Y_BBOX"][0]) & (xyz[:, 1] < workspace["Y_BBOX"][1])
+                & (xyz[:, 2] > workspace["Z_BBOX"][0]) & (xyz[:, 2] < workspace["Z_BBOX"][1])
+            )
+            # Guard counted in 1 cm voxels (the server voxel-downsamples at 0.01 before the model): remaining point
+            # count after the server's preprocessing is therefore >= max(512, 40%) of the initial one (front cam).
+            vkeys = self._voxel_keys(xyz)
+            n_valid = self._n_voxels(vkeys[valid])
+            min_keep = min(n_valid, max(min_keep_abs, int(min_keep_frac * n_valid)))
+            cand = np.flatnonzero(valid & (xyz[:, 2] > table_height + table_margin))
+            alive, centers = valid.copy(), []
+            if len(cand) > 0 and n_valid > min_keep:
+                for k in range(n_target):
+                    c = xyz[cand[min(int(u_center[k] * len(cand)), len(cand) - 1)]]
+                    new_alive = alive & ~(np.linalg.norm(xyz - c[None, :], axis=1) < self.point_occlusion_radius)
+                    if self._n_voxels(vkeys[new_alive]) < min_keep:  # guard: cancel this sphere
+                        continue
+                    alive = new_alive
+                    centers.append(c)
+
+        event = {"event": "point_occlusion", "spheres": len(centers), "n_valid": n_valid,
+                 "removed": n_valid - self._n_voxels(vkeys[alive]) if centers else 0}
+        if not centers:
+            return dict(points), event
+
+        z_out = float(workspace["Z_BBOX"][0]) - 1.0
+        out = {}
+        for cam, arr in points.items():
+            a = np.array(arr, dtype=np.float32, copy=True)
+            flat = a.reshape(-1, 3)
+            with np.errstate(invalid="ignore"):
+                hit = np.zeros(len(flat), dtype=bool)
+                for c in centers:
+                    hit |= np.linalg.norm(flat - c[None, :], axis=1) < self.point_occlusion_radius
+            flat[hit, 2] = z_out
+            out[cam] = a
+        return out, event
 
 
 PerturbationManager = LiberoPerturber

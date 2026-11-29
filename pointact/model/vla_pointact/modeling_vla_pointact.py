@@ -1,3 +1,5 @@
+import math
+import re
 from abc import ABC, abstractmethod
 
 import torch
@@ -35,6 +37,29 @@ logger = logging.get_logger(__name__)
 
 
 
+_NEW_MODULE_KEY_RE = re.compile(r"\.lang_pool\.|\.point_ca_gate$|\.ca_block\d+\.(norm1|norm2|mlp)\.")
+
+
+def is_new_module_param(name: str) -> bool:
+    """True for Step 1 / Step 1 v2 newly added parameters (LangWindowPool + Gated Point CA branch)."""
+    return bool(_NEW_MODULE_KEY_RE.search(name))
+
+
+def split_new_module_keys(keys):
+    """Split keys into (new lang_pool / point-CA keys, others). Used to check warm-start `missing_keys`."""
+    keys = sorted(keys)
+    new = [k for k in keys if is_new_module_param(k)]
+    return new, [k for k in keys if k not in set(new)]
+
+
+def _drop_unused_point_ca(ca_block):
+    # The last CA block of the last encoder stage has its point branch replaced by Identity
+    # (point features are unused there): disable point CA and drop its gate.
+    if getattr(ca_block, "point_ca_gate", None) is not None:
+        ca_block.apply_point_ca = False
+        ca_block.point_ca_gate = None
+
+
 class VLAEncDec3DBaseModel(PreTrainedModel, GenerationMixin, ABC):
     config_class = VLAEncDec3DModelConfig
     supports_gradient_checkpointing = True
@@ -52,6 +77,24 @@ class VLAEncDec3DBaseModel(PreTrainedModel, GenerationMixin, ABC):
     ):
         super().__init__(config)
         self.vlm_backbone = vlm_backbone or Qwen2_5_VLForConditionalGeneration(self.config)
+
+    def _init_weights(self, module):
+        # keep custom / zero-init of new modules when HF initialises missing keys (even after meta materialization)
+        if getattr(module, "_zero_init", False):  # legacy LangWindowPool.q_proj
+            nn.init.zeros_(module.weight)
+            nn.init.zeros_(module.bias)
+            return
+        if getattr(module, "_custom_init", False):  # LangWindowPool v2 (q_proj, k_proj, logit_scale)
+            if isinstance(module, nn.Linear):
+                nn.init.normal_(module.weight, mean=0.0, std=0.02)
+                if module.bias is not None:
+                    nn.init.zeros_(module.bias)
+            elif getattr(module, "logit_scale", None) is not None:
+                nn.init.constant_(module.logit_scale, math.log(2.5))
+            return
+        if getattr(module, "point_ca_gate", None) is not None:  # gated point CA
+            nn.init.constant_(module.point_ca_gate, getattr(module, "point_ca_gate_init", 0.0))
+        super()._init_weights(module)
 
     def save_pretrained(self, *args, **kwargs):
         # When saving the model, we do not want to save the original format of the model, as it will cause issues when loading the new model.
@@ -89,6 +132,76 @@ class VLAEncDec3DBaseModel(PreTrainedModel, GenerationMixin, ABC):
     ) -> Tensor:
         """Predict actions with the concrete action head."""
         raise NotImplementedError
+
+    def _build_lang_token_mask(
+        self,
+        input_ids: torch.LongTensor | None,
+        input_id_lens,
+        attention_mask: torch.Tensor | None = None,
+    ) -> torch.BoolTensor | None:
+        """Build a [B, L] mask selecting ONLY the user instruction text tokens (excluding 2D image/video
+        tokens, system prompt header before <|vision_end|>, special delimiters, and padding).
+
+        In Qwen2.5-VL prompts (`<|im_start|>system...<|vision_start|><|image_pad|>...<|vision_end|><instruction><|im_end|>\n`),
+        tokens strictly after the last `<|vision_end|>` are purely the instruction text (causally conditioned on
+        both the image and the task text). Falls back gracefully to non-visual valid tokens if no vision_end exists.
+        """
+        if input_ids is None:
+            return None
+        device = input_ids.device
+        B, L = input_ids.shape
+        pos = torch.arange(L, device=device).unsqueeze(0).expand(B, L)
+        if input_id_lens is not None:
+            lens = torch.as_tensor(input_id_lens, device=device, dtype=torch.long).view(B, 1)
+            valid = pos < lens
+        elif attention_mask is not None:
+            valid = attention_mask.bool()
+        else:
+            valid = torch.ones((B, L), dtype=torch.bool, device=device)
+
+        excluded_ids = [
+            getattr(self.config, "image_token_id", None),
+            getattr(self.config, "video_token_id", None),
+            getattr(self.config, "vision_start_token_id", None),
+            getattr(self.config, "vision_end_token_id", None),
+            getattr(self.config, "pad_token_id", None),
+        ]
+        non_visual = valid.clone()
+        for tid in excluded_ids:
+            if tid is not None:
+                non_visual &= (input_ids != tid)
+
+        # Prefer instruction text tokens strictly after the last <|vision_end|> token (excludes constant system header)
+        vision_end_id = getattr(self.config, "vision_end_token_id", None)
+        eos_id = getattr(self.config, "eos_token_id", None)
+        im_start_id = getattr(self.config, "vision_start_token_id", None)
+        if vision_end_id is not None:
+            is_vend = valid & (input_ids == vision_end_id)
+            has_vend = is_vend.any(dim=1, keepdim=True)
+            last_vend = torch.where(is_vend, pos, torch.full_like(pos, -1)).max(dim=1, keepdim=True).values
+            after_vend = non_visual & (pos > last_vend)
+            if eos_id is not None:
+                after_vend_no_eos = after_vend & (input_ids != eos_id)
+                after_vend = torch.where(after_vend_no_eos.any(dim=1, keepdim=True), after_vend_no_eos, after_vend)
+            mask = torch.where(has_vend & after_vend.any(dim=1, keepdim=True), after_vend, non_visual)
+        else:
+            mask = non_visual
+
+        # Final fallback: if any row is still empty, select its last valid token
+        empty = ~mask.any(dim=1)
+        if empty.any():
+            last_valid = (valid.long() * pos).max(dim=1).values
+            mask[empty, last_valid[empty]] = True
+        return mask
+
+    @staticmethod
+    def _pool_lang_context(ctx_embeds: torch.Tensor, lang_mask: torch.BoolTensor | None) -> torch.Tensor | None:
+        if lang_mask is None:
+            return None
+        w = lang_mask[:, : ctx_embeds.size(1)].to(dtype=torch.float32).unsqueeze(-1)
+        denom = w.sum(dim=1).clamp_min(1.0)
+        pooled = (ctx_embeds.float() * w).sum(dim=1) / denom
+        return pooled.to(ctx_embeds.dtype)
 
     def embed_prefix(
         self,
@@ -212,10 +325,12 @@ class VLAEncDec3DBaseModel(PreTrainedModel, GenerationMixin, ABC):
         loss = None
         action_loss = None
         if actions is not None:
+            lang_mask = self._build_lang_token_mask(input_ids, input_id_lens, attention_mask)
             action_loss = self.compute_action_loss(
                 points, npoints_in_batch, 
                 hidden_states, input_id_lens,
                 states, actions, action_is_pad,
+                lang_mask=lang_mask,
             )
             if isinstance(action_loss, tuple):
                 action_loss = action_loss[0]
@@ -297,10 +412,12 @@ class VLAEncDec3DBaseModel(PreTrainedModel, GenerationMixin, ABC):
         )
         hidden_states = outputs.last_hidden_state
 
+        lang_mask = self._build_lang_token_mask(input_ids, input_id_lens, attention_mask)
         pred_actions = self.compute_action(
             points, npoints_in_batch,
             hidden_states, input_id_lens,
-            states, 
+            states,
+            lang_mask=lang_mask,
         )
     
         return pred_actions, outputs
@@ -525,6 +642,7 @@ class VLAEncDec3DRegressionModel(VLAEncDec3DBaseModel):
         # The groundtruth action is substracted by point_centers
         pred_actions = self.compute_action(
             points, npoints_in_batch, ctx_embeds, ctx_lens, states,
+            lang_mask=kwargs.get("lang_mask", None),
         )
         
         if self.config.action_regression_loss == "l2":
@@ -596,6 +714,7 @@ class VLAEncDec3DWithActionClassificationModel(VLAEncDec3DBaseModel):
             ctx_embed_size=self.config.ctx_embed_size, 
             voxel_size=0.01,
             patch_size=self.config.ptv3_patch_size,
+            enc_patch_size=getattr(self.config, "ptv3_enc_patch_size", None),
             enc_channels=self.config.ptv3_enc_channels,
             enc_depths=self.config.ptv3_enc_depths,
             enc_num_head=self.config.ptv3_enc_num_head,
@@ -605,6 +724,11 @@ class VLAEncDec3DWithActionClassificationModel(VLAEncDec3DBaseModel):
             enc_mode=self.config.ptv3_enc_mode,
             apply_point_ca=self.config.ptv3_apply_point_ca,
             ptv3_backend=self.config.ptv3_backend,
+            use_lang_window_pool=self.config.use_lang_window_pool,
+            lang_pool_v2=getattr(self.config, "lang_pool_v2", False),
+            use_gated_point_ca=self.config.use_gated_point_ca,
+            point_ca_stages=self.config.point_ca_stages,
+            point_ca_gate_init=getattr(self.config, "point_ca_gate_init", 0.0),
         )
         if self.config.action_head_pos_center != "moe":
             # the mlp layers in the last point layer won"t be used
@@ -614,6 +738,7 @@ class VLAEncDec3DWithActionClassificationModel(VLAEncDec3DBaseModel):
                 self.ptv3_model.ptv3_model.enc[-1][-1].norm2 = nn.Identity()
                 self.ptv3_model.ptv3_model.enc[-1][-2].mlp = nn.Identity()
                 self.ptv3_model.ptv3_model.enc[-1][-2].norm2 = nn.Identity()
+                _drop_unused_point_ca(self.ptv3_model.ptv3_model.enc[-1][-1])
             else:
                 self.ptv3_model.ptv3_model.dec[-1][-1].mlp = nn.Identity()
                 self.ptv3_model.ptv3_model.dec[-1][-1].norm1 = nn.Identity()
@@ -719,6 +844,7 @@ class VLAEncDec3DWithActionClassificationModel(VLAEncDec3DBaseModel):
         
         ctx_embeds = ctx_embeds.type(self.ctx_proj.weight.dtype)
         ctx_embeds = self.ctx_proj(ctx_embeds)
+        ctx_lang = self._pool_lang_context(ctx_embeds, kwargs.get("lang_mask", None))
 
         pos_ids = torch.arange(self.config.action_chunk_size, dtype=torch.long, device=device)
         action_features = self.position_embedding(pos_ids).unsqueeze(0).expand(batch_size, -1, -1)
@@ -731,7 +857,7 @@ class VLAEncDec3DWithActionClassificationModel(VLAEncDec3DBaseModel):
 
         point_fts, point_coords, point_offsets, action_out_embeds = self.ptv3_model(
             points, npoints_in_batch, ctx_embeds, ctx_lens,
-            action_features
+            action_features, ctx_lang=ctx_lang,
         )
         out_npoints_in_batch = torch.diff(
             point_offsets, prepend=torch.tensor([0], device=device, dtype=torch.long)
@@ -780,6 +906,7 @@ class VLAEncDec3DWithActionRegressionModel(VLAEncDec3DBaseModel):
             ctx_embed_size=self.config.ctx_embed_size, 
             voxel_size=0.01,
             patch_size=self.config.ptv3_patch_size,
+            enc_patch_size=getattr(self.config, "ptv3_enc_patch_size", None),
             enc_channels=self.config.ptv3_enc_channels,
             enc_depths=self.config.ptv3_enc_depths,
             enc_num_head=self.config.ptv3_enc_num_head,
@@ -789,6 +916,11 @@ class VLAEncDec3DWithActionRegressionModel(VLAEncDec3DBaseModel):
             enc_mode=self.config.ptv3_enc_mode,
             apply_point_ca=self.config.ptv3_apply_point_ca,
             ptv3_backend=self.config.ptv3_backend,
+            use_lang_window_pool=self.config.use_lang_window_pool,
+            lang_pool_v2=getattr(self.config, "lang_pool_v2", False),
+            use_gated_point_ca=self.config.use_gated_point_ca,
+            point_ca_stages=self.config.point_ca_stages,
+            point_ca_gate_init=getattr(self.config, "point_ca_gate_init", 0.0),
         )
         if self.config.action_head_pos_center != "moe":
             # the mlp layers in the last point layer won"t be used
@@ -798,6 +930,7 @@ class VLAEncDec3DWithActionRegressionModel(VLAEncDec3DBaseModel):
                 self.ptv3_model.ptv3_model.enc[-1][-1].norm2 = nn.Identity()
                 self.ptv3_model.ptv3_model.enc[-1][-2].mlp = nn.Identity()
                 self.ptv3_model.ptv3_model.enc[-1][-2].norm2 = nn.Identity()
+                _drop_unused_point_ca(self.ptv3_model.ptv3_model.enc[-1][-1])
             else:
                 self.ptv3_model.ptv3_model.dec[-1][-1].mlp = nn.Identity()
                 self.ptv3_model.ptv3_model.dec[-1][-1].norm1 = nn.Identity()
@@ -854,6 +987,7 @@ class VLAEncDec3DWithActionRegressionModel(VLAEncDec3DBaseModel):
     ) -> Tensor:
         pred_actions = self.compute_action(
             points, npoints_in_batch, ctx_embeds, ctx_lens, states,
+            lang_mask=kwargs.get("lang_mask", None),
         )
         if self.config.action_regression_loss == "l2":
             action_losses = F.mse_loss(pred_actions, actions, reduction="none")
@@ -886,6 +1020,7 @@ class VLAEncDec3DWithActionRegressionModel(VLAEncDec3DBaseModel):
         
         ctx_embeds = ctx_embeds.type(self.ctx_proj.weight.dtype)
         ctx_embeds = self.ctx_proj(ctx_embeds)
+        ctx_lang = self._pool_lang_context(ctx_embeds, kwargs.get("lang_mask", None))
 
         pos_ids = torch.arange(self.config.action_chunk_size, dtype=torch.long, device=device)
         action_features = self.position_embedding(pos_ids).unsqueeze(0).expand(batch_size, -1, -1)
@@ -898,7 +1033,7 @@ class VLAEncDec3DWithActionRegressionModel(VLAEncDec3DBaseModel):
 
         point_fts, point_coords, point_offsets, action_out_embeds = self.ptv3_model(
             points, npoints_in_batch, ctx_embeds, ctx_lens,
-            action_features
+            action_features, ctx_lang=ctx_lang,
         )
         out_npoints_in_batch = torch.diff(
             point_offsets, prepend=torch.tensor([0], device=device, dtype=torch.long)

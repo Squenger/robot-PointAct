@@ -1,5 +1,7 @@
+import math
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
 try:
     import flash_attn
@@ -26,7 +28,10 @@ class GridPoolingWithAction(GridPooling):
             self.action_norm = PointSequential(norm_layer(out_channels))
         
     def forward(self, point: Point):
+        context_lang = point.get("context_lang", None)
         point = super().forward(point)
+        if context_lang is not None:
+            point["context_lang"] = context_lang
 
         action_feat = self.action_proj(point.action_feat)
         if self.norm is not None:
@@ -78,7 +83,90 @@ class GridUnpoolingWithAction(GridUnpooling):
             parent["unpooling_parent"] = point
         return parent
     
+class LangWindowPool(nn.Module):
+    """Language-guided pooling of the per-window action tokens (replaces the uniform mean).
+
+    - Legacy (`v2=False`, default): `q_proj` is zero-initialised -> all scores are 0 -> alpha = 1/K
+      (exact identity to mean pooling at step 0; preserves bit-for-bit compatibility with old checkpoints).
+    - V2 (`v2=True`): LayerNorm on language context (`ctx_lang`) and window summary `x.mean(1)`,
+      bias-free projections (`bias=False`, init std=0.02), L2-normalized cosine similarity in [-1, 1],
+      and learnable `logit_scale` initialized to log(2.5) and clamped in [log(1.0), log(4.0)] so logits
+      stay strictly bounded in [-4, +4] (selective without ever collapsing to winner-take-all).
+    """
+
+    def __init__(self, channels, ctx_channels, dim=64, v2=False):
+        super().__init__()
+        self.v2 = bool(v2)
+        self.scale = dim ** -0.5
+        self.last_window_weights = None  # tiny detached [W] tensor for TB logging & visualisation
+        self.last_window_counts = None   # tiny detached [B] tensor (#windows per batch item)
+        if self.v2:
+            self.q_proj = nn.Linear(ctx_channels, dim, bias=False)
+            self.k_proj = nn.Linear(channels, dim, bias=False)
+            self.q_norm = nn.LayerNorm(ctx_channels)
+            self.k_norm = nn.LayerNorm(channels)
+            self.logit_scale = nn.Parameter(torch.tensor(math.log(2.5)))
+            self._custom_init = True
+            self.q_proj._custom_init = True
+            self.k_proj._custom_init = True
+            nn.init.normal_(self.q_proj.weight, std=0.02)
+            nn.init.normal_(self.k_proj.weight, std=0.02)
+        else:
+            self.q_proj = nn.Linear(ctx_channels, dim)
+            self.k_proj = nn.Linear(channels, dim)
+            self.q_proj._zero_init = True  # kept at zero by VLAEncDec3DBaseModel._init_weights
+            nn.init.zeros_(self.q_proj.weight)
+            nn.init.zeros_(self.q_proj.bias)
+
+    def forward(self, x, batch_idx, ctx_global):
+        # x: [W, A, C] action tokens of all windows, batch_idx: [W], ctx_global: [B, D]
+        B, A, C = ctx_global.size(0), x.size(1), x.size(2)
+        x, w_dtype = x.float(), self.q_proj.weight.dtype
+        if self.v2:
+            q_in = self.q_norm(ctx_global.to(w_dtype))
+            k_in = self.k_norm(x.mean(1).to(w_dtype))
+            q = F.normalize(self.q_proj(q_in).float(), dim=-1)[batch_idx]
+            k = F.normalize(self.k_proj(k_in).float(), dim=-1)
+            scale_mult = self.logit_scale.clamp(math.log(1.0), math.log(4.0)).exp().float()
+            s = (q * k).sum(-1) * scale_mult  # [W], bounded in [-4, +4]
+        else:
+            q = self.q_proj(ctx_global.to(w_dtype))[batch_idx]
+            k = self.k_proj(x.mean(1).to(w_dtype))
+            s = (q * k).sum(-1).float() * self.scale  # [W]
+        s_max = s.new_full((B,), float("-inf")).scatter_reduce(0, batch_idx, s, "amax")
+        e = (s - s_max[batch_idx]).exp()
+        alpha = e / e.new_zeros(B).index_add_(0, batch_idx, e)[batch_idx]  # softmax per batch item
+        cnt = e.new_zeros(B).index_add_(0, batch_idx, torch.ones_like(e))
+        self.last_window_weights = alpha.detach()
+        self.last_window_counts = cnt.detach().long()
+        # sum_k alpha_k x_k = mean_k x_k + sum_k (alpha_k - 1/K) x_k  (2nd term is exactly 0 at init for legacy)
+        mean = x.new_zeros(B, A, C).index_add_(0, batch_idx, x) / cnt.view(-1, 1, 1)
+        delta = (alpha - 1.0 / cnt[batch_idx]).view(-1, 1, 1)
+        return mean + x.new_zeros(B, A, C).index_add_(0, batch_idx, delta * x)
+
+
 class SerializedAttentionWithAction(SerializedAttention):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.lang_pool = None  # set by PointTransformerV3CAWithAction when use_lang_window_pool
+
+    def _pool_windows(self, action_feat, repeat_size, point):
+        """action_feat: [W, A, C] (all windows) -> [B, A, C]; mean over windows or LangWindowPool."""
+        if self.lang_pool is None:
+            parts = torch.split(action_feat, repeat_size.data.cpu().numpy().tolist(), dim=0)
+            return torch.stack([torch.mean(x, dim=0) for x in parts], 0)
+        device, B = action_feat.device, repeat_size.numel()
+        batch_idx = torch.arange(B, device=device).repeat_interleave(repeat_size)
+        if self.lang_pool.v2 and "context_lang" in point.keys() and point.context_lang is not None:
+            ctx_global = point.context_lang
+        else:
+            ctx_cnt = torch.diff(point.context_offset, prepend=point.context_offset.new_zeros(1))
+            ctx_idx = torch.arange(B, device=device).repeat_interleave(ctx_cnt)
+            ctx_global = point.context.new_zeros(B, point.context.size(-1)).index_add_(
+                0, ctx_idx, point.context
+            ) / ctx_cnt.clamp(min=1).unsqueeze(-1)
+        return self.lang_pool(action_feat, batch_idx, ctx_global).to(action_feat.dtype)
+
     def forward(self, point):
         bincount = offset2bincount(point.offset)
 
@@ -144,12 +232,9 @@ class SerializedAttentionWithAction(SerializedAttention):
             attn = self.attn_drop(attn).to(qkv.dtype)
             feat = (attn @ v).transpose(1, 2)   # (N', H, K, C) -> (N', K, H, C)
             
-            action_feat = torch.split(
-                feat[:, :num_actions], repeat_size.data.cpu().numpy().tolist(), dim=0
+            action_feat = self._pool_windows(
+                feat[:, :num_actions].reshape(-1, num_actions, C), repeat_size, point
             )
-            action_feat = torch.stack(
-                [torch.mean(x, dim=0) for x in action_feat], 0
-            ).reshape(-1, num_actions, C)
             # action_feat = torch.stack(
             #     [torch.max(x, dim=0)[0] for x in action_feat], 0
             # ).reshape(-1, num_actions, C)
@@ -190,10 +275,7 @@ class SerializedAttentionWithAction(SerializedAttention):
             feat = torch.cat([x[num_actions:] for x in feat], 0)
             feat = feat.to(qkv.dtype)
 
-            action_feat = torch.split(
-                action_feat, repeat_size.data.cpu().numpy().tolist(), dim=0
-            )
-            action_feat = torch.stack([torch.mean(x, dim=0) for x in action_feat], 0)
+            action_feat = self._pool_windows(action_feat, repeat_size, point)
             # action_feat = torch.stack([torch.max(x, dim=0)[0] for x in action_feat], 0)
             action_feat = action_feat.reshape(-1, num_actions, C)
             action_feat = action_feat.to(qkv.dtype)
@@ -285,11 +367,16 @@ class BlockWithAction(Block):
 
 class CABlockWithAction(CABlock):
     def __init__(
-        self, channels, num_heads, apply_point_ca=True, **kwargs
+        self, channels, num_heads, apply_point_ca=True, gated_point_ca=False, point_ca_gate_init=0.0, **kwargs
     ):
         super().__init__(
             channels, num_heads, apply_point_ca=apply_point_ca, **kwargs
         )
+        self.gated_point_ca = gated_point_ca and apply_point_ca
+        self.point_ca_gate_init = float(point_ca_gate_init)
+        if self.gated_point_ca:
+            # default 0.0 -> tanh(0) = 0 (legacy identity); Step 1 v2 uses e.g. 0.10
+            self.point_ca_gate = nn.Parameter(torch.full((1,), self.point_ca_gate_init))
         self.action_norm1 = kwargs["norm_layer"](channels)
         self.action_norm2 = kwargs["norm_layer"](channels)
         self.action_mlp = MLP(
@@ -301,8 +388,14 @@ class CABlockWithAction(CABlock):
         )
 
     def forward(self, point: Point):
-        # point cross attention
-        point = super().forward(point)
+        # point cross attention (existing CABlock branch), optionally gated
+        if self.gated_point_ca and self.apply_point_ca:
+            shortcut = point.feat
+            point = super().forward(point)
+            point.feat = shortcut + torch.tanh(self.point_ca_gate) * (point.feat - shortcut)
+            point.sparse_conv_feat = point.sparse_conv_feat.replace_feature(point.feat)
+        else:
+            point = super().forward(point)
     
         # action corss attention
         action_shortcut = point.action_feat
@@ -370,6 +463,11 @@ class PointTransformerV3CAWithAction(PointTransformerV3CA):
         enc_mode=False,
         apply_point_ca=True,
         freeze_encoder=False,
+        use_lang_window_pool=False,
+        lang_pool_v2=False,
+        use_gated_point_ca=False,
+        point_ca_stages=(3, 4),  # encoder stages with point CA (only used if use_gated_point_ca)
+        point_ca_gate_init=0.0,
     ):
         PointModule.__init__(self)
 
@@ -413,6 +511,7 @@ class PointTransformerV3CAWithAction(PointTransformerV3CA):
                 sum(enc_depths[:s]) : sum(enc_depths[: s + 1])
             ]
             enc = PointSequential()
+            point_ca_s = apply_point_ca and (not use_gated_point_ca or s in point_ca_stages)
             if s > 0:
                 enc.add(
                     GridPoolingWithAction(
@@ -462,7 +561,9 @@ class PointTransformerV3CAWithAction(PointTransformerV3CA):
                         qk_norm=qk_norm,
                         pre_norm=pre_norm,
                         enable_flash=enable_flash,
-                        apply_point_ca=apply_point_ca
+                        apply_point_ca=point_ca_s,
+                        gated_point_ca=use_gated_point_ca,
+                        point_ca_gate_init=point_ca_gate_init,
                     ),
                     name=f"ca_block{i}",
                 )
@@ -531,7 +632,8 @@ class PointTransformerV3CAWithAction(PointTransformerV3CA):
                             pre_norm=pre_norm,
                             qk_norm=qk_norm,
                             enable_flash=enable_flash,
-                            apply_point_ca=apply_point_ca
+                            # gated point CA is encoder-only (stages refer to encoder stages)
+                            apply_point_ca=apply_point_ca and not use_gated_point_ca
                         ),
                         name=f"ca_block{i}",
                     )
@@ -543,6 +645,11 @@ class PointTransformerV3CAWithAction(PointTransformerV3CA):
             for p in self.enc.parameters():
                 p.requires_grad = False
         self.apply(self._init_weights)
+
+        if use_lang_window_pool:  # after _init_weights: LangWindowPool keeps legacy zero-init or v2 custom init
+            for m in list(self.modules()):
+                if isinstance(m, SerializedAttentionWithAction):
+                    m.lang_pool = LangWindowPool(m.channels, ctx_channels, v2=lang_pool_v2)
 
     def forward(self, data_dict):
         """

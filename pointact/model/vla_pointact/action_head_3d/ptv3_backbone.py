@@ -130,12 +130,34 @@ class PointTransformerUnetWithAction(nn.Module):
         dec_num_head=(4, 4, 8, 16),
         enc_mode=False,
         patch_size=128,
+        enc_patch_size=None,
         apply_point_ca=True,
         ptv3_backend="concerto",
+        use_lang_window_pool=False,
+        lang_pool_v2=False,
+        use_gated_point_ca=False,
+        point_ca_stages=(3, 4),
+        point_ca_gate_init=0.0,
     ):
         super().__init__()
 
         ptv3_model_cls = get_ptv3_model_cls(ptv3_backend, with_action=True)
+        extra_kwargs = {}  # only concerto supports these; default (False) keeps other backends untouched
+        if use_lang_window_pool or use_gated_point_ca or lang_pool_v2 or point_ca_gate_init != 0.0:
+            assert ptv3_backend == "concerto", "lang window pool / gated point CA need ptv3_backend=concerto"
+            extra_kwargs = dict(
+                use_lang_window_pool=use_lang_window_pool,
+                lang_pool_v2=lang_pool_v2,
+                use_gated_point_ca=use_gated_point_ca,
+                point_ca_stages=tuple(point_ca_stages),
+                point_ca_gate_init=float(point_ca_gate_init),
+            )
+        resolved_enc_patch_size = (
+            tuple(enc_patch_size) if enc_patch_size is not None else [patch_size] * len(enc_depths)
+        )
+        assert len(resolved_enc_patch_size) == len(enc_depths), (
+            f"enc_patch_size length ({len(resolved_enc_patch_size)}) must match enc_depths ({len(enc_depths)})"
+        )
         self.ptv3_model = ptv3_model_cls(
             in_channels=input_size,
             order=("z", "z-trans", "hilbert", "hilbert-trans"),
@@ -143,7 +165,7 @@ class PointTransformerUnetWithAction(nn.Module):
             enc_depths=enc_depths,
             enc_channels=enc_channels,
             enc_num_head=enc_num_head,
-            enc_patch_size=[patch_size] * len(enc_depths),
+            enc_patch_size=resolved_enc_patch_size,
             dec_depths=dec_depths,
             dec_channels=dec_channels,
             dec_num_head=dec_num_head,
@@ -159,7 +181,8 @@ class PointTransformerUnetWithAction(nn.Module):
             shuffle_orders=True,
             enable_flash=True,
             enc_mode=enc_mode,
-            apply_point_ca=apply_point_ca
+            apply_point_ca=apply_point_ca,
+            **extra_kwargs,
         )
         self.enc_channels = enc_channels
         if enc_mode:
@@ -170,7 +193,7 @@ class PointTransformerUnetWithAction(nn.Module):
 
     def prepare_ptv3_batch(
         self, pc_fts, npoints_in_batch, ctx_embeds, ctx_lens, action_feat, 
-        time_embeds=None,
+        time_embeds=None, ctx_lang=None,
     ):
         device = pc_fts.device
 
@@ -194,17 +217,19 @@ class PointTransformerUnetWithAction(nn.Module):
         outs['action_feat'] = action_feat
         if time_embeds is not None:
             outs['time_embeds'] = time_embeds
+        if ctx_lang is not None:
+            outs['context_lang'] = ctx_lang
 
         return outs
         
     def forward(
         self, pc_fts, npoints_in_batch, ctx_embeds, ctx_lens, action_embeds, 
-        time_embeds=None
+        time_embeds=None, ctx_lang=None,
     ):
 
         ptv3_batch = self.prepare_ptv3_batch(
             pc_fts, npoints_in_batch, ctx_embeds, ctx_lens,
-            action_embeds, time_embeds=time_embeds
+            action_embeds, time_embeds=time_embeds, ctx_lang=ctx_lang,
         )
         
         # print(self.ptv3_model)
