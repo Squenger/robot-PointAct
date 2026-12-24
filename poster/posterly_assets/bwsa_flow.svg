@@ -1,0 +1,40 @@
+<svg viewBox="0 0 860 76" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',Arial,sans-serif;">
+  <defs>
+    <marker id="b-sl" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#475569"/></marker>
+    <marker id="b-tl" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#0E5A6A"/></marker>
+  </defs>
+
+  <!-- Left Inputs -->
+  <rect x="4" y="6" width="156" height="28" rx="5" fill="#F8FAFC" stroke="#64748B" stroke-width="1.6"/>
+  <text x="82" y="24.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">Action Tokens</text>
+  <rect x="4" y="42" width="156" height="28" rx="5" fill="#EDF5F7" stroke="#0E5A6A" stroke-width="1.6"/>
+  <text x="82" y="60.5" text-anchor="middle" font-size="13" font-weight="700" fill="#093D49">3D Windows W<tspan baseline-shift="sub" font-size="72%">1</tspan>…W<tspan baseline-shift="sub" font-size="72%">K</tspan></text>
+
+  <line x1="160" y1="20" x2="202" y2="29" stroke="#475569" stroke-width="2" marker-end="url(#b-sl)"/>
+  <line x1="160" y1="56" x2="202" y2="47" stroke="#0E5A6A" stroke-width="2" marker-end="url(#b-tl)"/>
+
+  <!-- Step 1: Shared Window Self-Attn -->
+  <rect x="206" y="6" width="234" height="64" rx="7" fill="#EDF5F7" stroke="#0E5A6A" stroke-width="1.8"/>
+  <text x="323" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="#093D49">Shared Window Self-Attn</text>
+  <rect x="220" y="37" width="60" height="24" rx="4" fill="#FFFFFF" stroke="#9EC4CE" stroke-width="1.3"/>
+  <text x="250" y="53" text-anchor="middle" font-size="12" font-weight="700" fill="#0E5A6A">SA(W<tspan baseline-shift="sub" font-size="72%">1</tspan>)</text>
+  <rect x="288" y="37" width="60" height="24" rx="4" fill="#FFFFFF" stroke="#9EC4CE" stroke-width="1.3"/>
+  <text x="318" y="53" text-anchor="middle" font-size="12" font-weight="700" fill="#0E5A6A">SA(W<tspan baseline-shift="sub" font-size="72%">2</tspan>)</text>
+  <text x="361" y="53.5" text-anchor="middle" font-size="14" font-weight="700" fill="#64748B">…</text>
+  <rect x="372" y="37" width="58" height="24" rx="4" fill="#FFFFFF" stroke="#9EC4CE" stroke-width="1.3"/>
+  <text x="401" y="53" text-anchor="middle" font-size="12" font-weight="700" fill="#0E5A6A">SA(W<tspan baseline-shift="sub" font-size="72%">K</tspan>)</text>
+
+  <line x1="440" y1="38" x2="476" y2="38" stroke="#0E5A6A" stroke-width="2.2" marker-end="url(#b-tl)"/>
+
+  <!-- Step 2: Uniform Mean Pool -->
+  <rect x="480" y="6" width="194" height="64" rx="7" fill="#F8FAFC" stroke="#64748B" stroke-width="1.8"/>
+  <text x="577" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">Uniform Mean Pool</text>
+  <text x="577" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#0F2430" font-family="Consolas,monospace">(1/K) Σ X̂<tspan baseline-shift="sub" font-size="72%">k,a</tspan></text>
+
+  <line x1="674" y1="38" x2="700" y2="38" stroke="#0E5A6A" stroke-width="2.2" marker-end="url(#b-tl)"/>
+
+  <!-- Output (Paper-only teal styling, zero extension mention) -->
+  <rect x="704" y="8" width="152" height="60" rx="7" fill="#EDF5F7" stroke="#0E5A6A" stroke-width="1.8"/>
+  <text x="780" y="33" text-anchor="middle" font-size="13.5" font-weight="700" fill="#093D49">Updated Action</text>
+  <text x="780" y="53" text-anchor="middle" font-size="13.5" font-weight="700" fill="#093D49">Tokens</text>
+</svg>

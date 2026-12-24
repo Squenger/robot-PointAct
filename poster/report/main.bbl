@@ -1,0 +1,97 @@
+\begin{thebibliography}{12}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Bai et~al.(2025)Bai, Chen, Liu, Wang, Ge, Song, Dang, Wang, Wang,
+  Tang, et~al.]{bai2025qwen25vl}
+Bai, S., Chen, K., Liu, X., Wang, J., Ge, W., Song, S., Dang, K., Wang, P.,
+  Wang, S., Tang, J., et~al.
+\newblock {Qwen2.5-VL} technical report.
+\newblock \emph{arXiv preprint arXiv:2502.13923}, 2025.
+
+\bibitem[Bjorck et~al.(2025)Bjorck, Casta{\~n}eda, Cherniadev, Da, Ding, Fan,
+  Fang, Fox, Hu, Huang, et~al.]{nvidia2025groot}
+Bjorck, J., Casta{\~n}eda, F., Cherniadev, N., Da, X., Ding, R., Fan, L., Fang,
+  Y., Fox, D., Hu, F., Huang, S., et~al.
+\newblock {GR00T N1}: An open foundation model for generalist humanoid robots.
+\newblock \emph{arXiv preprint arXiv:2503.14734}, 2025.
+
+\bibitem[Black et~al.(2024)Black, Brown, Driess, Esmail, Equi, Finn, Fusai,
+  Groom, Hausman, Ichter, et~al.]{black2024pi0}
+Black, K., Brown, N., Driess, D., Esmail, A., Equi, M., Finn, C., Fusai, N.,
+  Groom, L., Hausman, K., Ichter, B., et~al.
+\newblock $\pi_0$: A vision-language-action flow model for general robot
+  control.
+\newblock \emph{arXiv preprint arXiv:2410.24164}, 2024.
+
+\bibitem[Chen et~al.(2026)Chen, Pacaud, and Schmid]{chen2026pointact}
+Chen, S., Pacaud, P., and Schmid, C.
+\newblock {PointACT}: Vision-language-action models with multi-scale
+  point-action interaction.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2026.
+\newblock arXiv:2605.21414.
+
+\bibitem[James et~al.(2020)James, Ma, Arrojo, and Davison]{james2020rlbench}
+James, S., Ma, Z., Arrojo, D.~R., and Davison, A.~J.
+\newblock {RLBench}: The robot learning benchmark \& learning environment.
+\newblock \emph{IEEE Robotics and Automation Letters (RA-L)}, 5\penalty0
+  (2):\penalty0 3019--3026, 2020.
+
+\bibitem[Kim et~al.(2024)Kim, Pertsch, Karamcheti, Xiao, Balakrishna, Nair,
+  Rafailov, Foster, Lam, Sanketi, Vuong, Kollar, Burchfiel, Tedrake, Sadigh,
+  Levine, Liang, and Finn]{kim2024openvla}
+Kim, M.~J., Pertsch, K., Karamcheti, S., Xiao, T., Balakrishna, A., Nair, S.,
+  Rafailov, R., Foster, E., Lam, G., Sanketi, P., Vuong, Q., Kollar, T.,
+  Burchfiel, B., Tedrake, R., Sadigh, D., Levine, S., Liang, P., and Finn, C.
+\newblock {OpenVLA}: An open-source vision-language-action model.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2024.
+
+\bibitem[Liu et~al.(2023)Liu, Zhu, Gao, Feng, Liu, Zhu, and
+  Stone]{liu2023libero}
+Liu, B., Zhu, Y., Gao, C., Feng, Y., Liu, Q., Zhu, Y., and Stone, P.
+\newblock {LIBERO}: Benchmarking knowledge transfer for lifelong robot
+  learning.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)
+  Datasets and Benchmarks Track}, 2023.
+
+\bibitem[Qu et~al.(2025)Qu, Song, Chen, Chen, Gao, Ye, Qi, Li, Zhao, Wang,
+  et~al.]{eo2025eo1}
+Qu, D., Song, H., Chen, Q., Chen, Z., Gao, X., Ye, X., Qi, M., Li, Y., Zhao,
+  D.~W., Wang, B., et~al.
+\newblock {EO-1}: An open unified embodied foundation model for general robot
+  control.
+\newblock \emph{arXiv preprint arXiv:2508.21112}, 2025.
+
+\bibitem[Ross et~al.(2011)Ross, Gordon, and Bagnell]{ross2011dagger}
+Ross, S., Gordon, G., and Bagnell, D.
+\newblock A reduction of imitation learning and structured prediction to
+  no-regret online learning.
+\newblock In \emph{Proceedings of the 14th International Conference on
+  Artificial Intelligence and Statistics (AISTATS)}, pp.\  627--635, 2011.
+
+\bibitem[Wu et~al.(2024)Wu, Jiang, Wang, Liu, Liu, Qiao, Ouyang, He, and
+  Zhao]{wu2024ptv3}
+Wu, X., Jiang, L., Wang, P.-S., Liu, Z., Liu, X., Qiao, Y., Ouyang, W., He, T.,
+  and Zhao, H.
+\newblock Point transformer v3: Simpler, faster, stronger.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition (CVPR)}, pp.\  4840--4851, 2024.
+
+\bibitem[Zhang et~al.(2025)Zhang, Wu, Lao, Wang, Tian, Wang, and
+  Zhao]{zhang2025concerto}
+Zhang, Y., Wu, X., Lao, Y., Wang, C., Tian, Z., Wang, N., and Zhao, H.
+\newblock Concerto: Joint 2d--3d self-supervised learning emerges spatial
+  representations.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2025.
+\newblock arXiv:2510.23607.
+
+\bibitem[Zhao et~al.(2023)Zhao, Kumar, Levine, and Finn]{zhao2023act}
+Zhao, T.~Z., Kumar, V., Levine, S., and Finn, C.
+\newblock Learning fine-grained bimanual manipulation with low-cost hardware.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2023.
+
+\end{thebibliography}

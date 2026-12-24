@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PointACT for 3D Robotic Manipulation — A1 Landscape Poster</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS — GOOGLE DEEPMIND / META FAIR SWISS-GRID EDITORIAL
+       ========================================================================= */
+    :root {
+      --desk: #dbe4ee;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --b-light: #e2e8f0;
+      --b-mid: #cbd5e1;
+
+      --ink-9: #0f172a;
+      --ink-8: #1e293b;
+      --ink-7: #334155;
+      --ink-5: #475569;
+
+      --cobalt: #1d4ed8;
+      --cobalt-d: #1e3a8a;
+      --cobalt-s: #eff6ff;
+      --cobalt-b: #bfdbfe;
+
+      --violet: #6d28d9;
+      --violet-s: #f5f3ff;
+
+      --amber: #d97706;
+      --amber-d: #b45309;
+      --amber-s: #fffbeb;
+      --amber-b: #fde68a;
+
+      --sky: #0284c7;
+      --sky-s: #f0f9ff;
+
+      --emerald: #059669;
+      --emerald-d: #065f46;
+      --emerald-dd: #064e3b;
+      --emerald-s: #ecfdf5;
+      --emerald-hl: #d1fae5;
+      --emerald-b: #a7f3d0;
+
+      --magenta: #db2777;
+      --magenta-d: #be185d;
+      --magenta-s: #fdf2f8;
+      --magenta-b: #fbcfe8;
+
+      --rose: #be123c;
+      --rose-s: #fff1f2;
+      --rose-b: #fecdd3;
+
+      --upsay-burgundy: #62003C;
+      --upsay-teal: #00778B;
+
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--sans);
+      background: var(--desk);
+      color: var(--ink-7);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* =========================================================================
+       2. TOP INTERACTIVE STUDIO TOOLBAR (Hidden in Print)
+       ========================================================================= */
+    .toolbar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 16px;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      color: #f8fafc;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+      font-size: 12px;
+      white-space: nowrap;
+      max-width: 96vw;
+      overflow-x: auto;
+    }
+    .tb-badge {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 11px;
+      color: #93c5fd;
+      padding-right: 10px;
+      border-right: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .tb-grp {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding-right: 10px;
+      border-right: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .tb-grp:last-child { border-right: none; padding-right: 0; }
+    .tb-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .tb-btn:hover { background: rgba(255, 255, 255, 0.18); }
+    .tb-btn.active { background: var(--cobalt); border-color: #60a5fa; }
+    .tb-btn.active-red { background: #dc2626; border-color: #fca5a5; }
+    .tb-btn.primary { background: var(--emerald); border-color: #34d399; }
+    .tb-hint {
+      font-size: 11px;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* =========================================================================
+       3. VIEWPORT STAGE & EXACT A1 LANDSCAPE CANVAS (841mm × 594mm)
+       ========================================================================= */
+    .stage {
+      width: 100%;
+      min-height: 100vh;
+      padding: 62px 22px 28px 22px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: auto;
+    }
+    .poster-holder { position: relative; flex-shrink: 0; }
+    .poster-wrapper { transform-origin: top left; transition: transform 0.14s ease-out; }
+
+    #poster-canvas {
+      position: relative;
+      width: 841mm;
+      height: 594mm;
+      padding: 9mm;
+      background: var(--bg);
+      box-shadow: 0 26px 64px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 5.5mm;
+    }
+
+    /* Print Cut / Fold Guides Overlay (4×A3 at 420.5/297mm + 8×A4 subdivisions) */
+    .guide-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 600;
+    }
+    #poster-canvas.show-guides .guide-overlay { display: block; }
+    .guide-v-main {
+      position: absolute; top: 0; bottom: 0; left: 420.5mm;
+      border-left: 2.4pt dashed #dc2626;
+    }
+    .guide-h-main {
+      position: absolute; left: 0; right: 0; top: 297mm;
+      border-top: 2.4pt dashed #dc2626;
+    }
+    .guide-v-sub {
+      position: absolute; top: 0; bottom: 0;
+      border-left: 1.4pt dashed rgba(220, 38, 38, 0.42);
+    }
+    .guide-v-sub.s1 { left: 210.25mm; }
+    .guide-v-sub.s3 { left: 630.75mm; }
+    .guide-tag {
+      position: absolute;
+      font-family: var(--mono);
+      font-size: 11.5pt;
+      font-weight: 700;
+      padding: 1.4mm 3.5mm;
+      border-radius: 1.5mm;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.5pt solid #dc2626;
+      color: #b91c1c;
+    }
+    .gt-tl { top: 4mm; left: 4mm; }
+    .gt-tr { top: 4mm; right: 4mm; }
+    .gt-bl { bottom: 4mm; left: 4mm; }
+    .gt-br { bottom: 4mm; right: 4mm; }
+    .gt-sub {
+      position: absolute;
+      top: 4mm;
+      font-family: var(--mono);
+      font-size: 9.5pt;
+      font-weight: 700;
+      padding: 1mm 2.5mm;
+      border-radius: 1.2mm;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1pt solid rgba(220, 38, 38, 0.55);
+      color: #dc2626;
+      transform: translateX(-50%);
+    }
+    .gt-sub.s1 { left: 210.25mm; }
+    .gt-sub.s2 { left: 420.5mm; }
+    .gt-sub.s3 { left: 630.75mm; }
+
+    /* =========================================================================
+       4. HEADER BAND (~63mm) — HUGE TITLE + REAL LOGOS + 3 SINGLE-LINE KPIs
+       ========================================================================= */
+    .poster-header {
+      height: 63mm;
+      flex-shrink: 0;
+      background: var(--card);
+      border: 1.5px solid var(--b-mid);
+      border-radius: 3mm;
+      padding: 4mm 6mm;
+      display: grid;
+      grid-template-columns: 59fr 40fr;
+      gap: 7mm;
+      align-items: stretch;
+    }
+    .h-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2.4mm;
+      min-width: 0;
+    }
+    .p-title {
+      font-size: 36pt;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--ink-9);
+    }
+    .p-title-accent {
+      display: block;
+      color: var(--cobalt);
+    }
+    .p-sub {
+      font-size: 14.2pt;
+      font-weight: 500;
+      color: var(--ink-7);
+      line-height: 1.2;
+    }
+    .p-author {
+      font-size: 15.2pt;
+      font-weight: 800;
+      color: var(--ink-9);
+      line-height: 1.15;
+    }
+
+    .h-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 3.5mm;
+      min-width: 0;
+    }
+
+    /* Institutional Logos Pill Crest (Header) */
+    .crest-pill {
+      height: 18mm;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3.5mm;
+      padding: 1.5mm 4.5mm;
+      background: #ffffff;
+      border: 1.5px solid var(--b-mid);
+      border-radius: 2.5mm;
+    }
+    .crest-logos {
+      display: flex;
+      align-items: center;
+      gap: 3.5mm;
+      min-width: 0;
+    }
+    .crest-sep {
+      width: 1.5px;
+      height: 10.5mm;
+      background: var(--b-mid);
+      flex-shrink: 0;
+    }
+    .crest-course {
+      font-family: var(--mono);
+      font-size: 12pt;
+      font-weight: 800;
+      color: var(--cobalt-d);
+      background: var(--cobalt-s);
+      border: 1px solid var(--cobalt-b);
+      padding: 1.2mm 3mm;
+      border-radius: 1.6mm;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Clickable Synced Institutional Logos (ENS Paris-Saclay PNG + MVA Badge) */
+    .logo-slot {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6mm 1.2mm;
+      border-radius: 1.5mm;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+    }
+    .logo-slot:hover {
+      background: var(--cobalt-s);
+      border-color: var(--cobalt-b);
+    }
+
+    /* ENS Logo Image + Fallback */
+    .logo-ens-img {
+      height: 13mm;
+      width: auto;
+      max-width: 56mm;
+      object-fit: contain;
+      display: block;
+    }
+    .logo-ens-fallback {
+      display: none;
+      height: 13mm;
+      width: auto;
+    }
+    .logo-slot.is-fallback .logo-ens-img { display: none; }
+    .logo-slot.is-fallback .logo-ens-fallback { display: block; }
+
+    /* Master M2 MVA Typographic Logo Badge + Custom Upload */
+    .mva-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 2.2mm;
+      height: 13mm;
+      padding: 0.5mm 1mm;
+    }
+    .mva-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      line-height: 0.95;
+    }
+    .mva-sup {
+      font-family: var(--mono);
+      font-size: 7.4pt;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--ink-5);
+    }
+    .mva-main {
+      font-family: var(--sans);
+      font-size: 16.5pt;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--upsay-burgundy);
+    }
+    .mva-vrule {
+      width: 1.6px;
+      height: 10mm;
+      background: var(--upsay-burgundy);
+      opacity: 0.55;
+    }
+    .mva-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      font-size: 8.6pt;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink-7);
+      white-space: nowrap;
+    }
+    .logo-mva-custom {
+      display: none;
+      height: 13mm;
+      width: auto;
+      max-width: 48mm;
+      object-fit: contain;
+    }
+    .logo-slot.has-custom .mva-badge { display: none; }
+    .logo-slot.has-custom .logo-mva-custom { display: block; }
+
+    /* 3 Large Strictly Single-Line KPI Cards */
+    .kpi-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4mm;
+      min-height: 0;
+    }
+    .kpi {
+      border-radius: 2.4mm;
+      padding: 2.6mm 3.4mm;
+      border: 1.5px solid var(--b-mid);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.2mm;
+      min-width: 0;
+    }
+    .kpi.cobalt { background: var(--cobalt-s); border-color: var(--cobalt-b); border-top: 4.5px solid var(--cobalt); }
+    .kpi.emerald { background: var(--emerald-s); border-color: var(--emerald-b); border-top: 4.5px solid var(--emerald); }
+    .kpi.navy { background: #f1f5f9; border-color: var(--b-mid); border-top: 4.5px solid var(--ink-9); }
+
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 20.5pt;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+    }
+    .kpi.cobalt .kpi-val { color: var(--cobalt); }
+    .kpi.emerald .kpi-val { color: var(--emerald-d); }
+    .kpi.navy .kpi-val { color: var(--ink-9); }
+
+    .kpi-lbl {
+      font-size: 13pt;
+      font-weight: 800;
+      color: var(--ink-9);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .kpi-d {
+      font-family: var(--mono);
+      font-size: 11pt;
+      font-weight: 600;
+      color: var(--ink-5);
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       5. SOBER KEY FINDING BANNER (~22mm)
+       ========================================================================= */
+    .finding {
+      height: 22mm;
+      flex-shrink: 0;
+      background: linear-gradient(90deg, #ffffff 0%, #f0f9ff 55%, #ecfdf5 100%);
+      border: 1.5px solid var(--b-mid);
+      border-left: 6px solid var(--cobalt);
+      border-radius: 2.6mm;
+      padding: 0 6mm;
+      display: flex;
+      align-items: center;
+      gap: 5mm;
+    }
+    .finding-pill {
+      font-family: var(--mono);
+      font-size: 13pt;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      background: var(--cobalt);
+      color: #ffffff;
+      padding: 2mm 4.2mm;
+      border-radius: 1.8mm;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .finding-txt {
+      font-size: 17.6pt;
+      font-weight: 800;
+      line-height: 1.22;
+      color: var(--ink-9);
+    }
+    .hl-blue { color: var(--cobalt); font-weight: 900; }
+    .hl-green { color: var(--emerald-d); font-weight: 900; }
+
+    /* =========================================================================
+       6. MAIN 3-COLUMN BODY (30.5fr | 37.5fr | 32fr, gap 7mm)
+       ========================================================================= */
+    .poster-body {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 30.5fr 37.5fr 32fr;
+      gap: 7mm;
+    }
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 4mm;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Section Banners (21pt Bold) */
+    .sec-bar {
+      height: 16mm;
+      flex-shrink: 0;
+      border-radius: 2.4mm;
+      padding: 0 4.5mm;
+      display: flex;
+      align-items: center;
+      gap: 3.5mm;
+      color: #ffffff;
+    }
+    .sec-bar.cobalt { background: var(--cobalt-d); }
+    .sec-bar.slate { background: var(--ink-9); }
+    .sec-bar.emerald { background: var(--emerald-d); }
+
+    .sec-num {
+      font-family: var(--mono);
+      font-size: 20pt;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 0.8mm 2.8mm;
+      border-radius: 1.5mm;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .sec-title {
+      font-size: 20pt;
+      font-weight: 900;
+      letter-spacing: 0.015em;
+      text-transform: uppercase;
+      line-height: 1.05;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Ultra-Scannable Editorial Cards */
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--b-mid);
+      border-radius: 2.6mm;
+      padding: 3.2mm 4.4mm;
+      display: flex;
+      flex-direction: column;
+      gap: 2.4mm;
+      flex: 0 0 auto;
+    }
+    .card.rose { border-left: 5.5pt solid var(--rose); }
+    .card.cobalt { border-left: 5.5pt solid var(--cobalt); }
+    .card.amber { background: var(--amber-s); border-color: var(--amber-b); border-left: 5.5pt solid var(--amber); }
+    .card.emerald { background: var(--emerald-s); border-color: var(--emerald-b); border-left: 5.5pt solid var(--emerald); }
+    .card.slate { border-left: 5.5pt solid var(--ink-9); }
+
+    .c-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2.5mm;
+      border-bottom: 1.4px solid var(--b-light);
+      padding-bottom: 1.4mm;
+    }
+    .card.amber .c-head { border-bottom-color: var(--amber-b); }
+    .card.emerald .c-head { border-bottom-color: var(--emerald-b); }
+
+    .c-title {
+      font-size: 16.5pt;
+      font-weight: 900;
+      color: var(--ink-9);
+      letter-spacing: -0.015em;
+      line-height: 1.12;
+    }
+    .c-title.rose { color: var(--rose); }
+    .c-title.cobalt { color: var(--cobalt-d); }
+    .c-title.amber { color: var(--amber-d); }
+    .c-title.emerald { color: var(--emerald-d); }
+
+    .c-pill {
+      font-family: var(--mono);
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: var(--cobalt-d);
+      background: var(--cobalt-s);
+      border: 1px solid var(--cobalt-b);
+      padding: 0.5mm 2.4mm;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .c-pill.slate { color: var(--ink-7); background: #f1f5f9; border-color: var(--b-mid); }
+    .c-pill.emerald { color: var(--emerald-dd); background: #d1fae5; border-color: var(--emerald); }
+
+    code {
+      font-family: var(--mono);
+      font-size: 11.2pt;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--ink-9);
+      padding: 0.15mm 1.3mm;
+      border-radius: 1mm;
+    }
+
+    /* Big Scannable Point Items (Headline 14.5-15.5pt + 1 short line 12-12.5pt) */
+    .p-list { display: flex; flex-direction: column; gap: 2.2mm; }
+    .p-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35mm;
+    }
+    .p-item.rose-tile {
+      background: var(--rose-s);
+      border: 1px solid var(--rose-b);
+      border-radius: 1.8mm;
+      padding: 1.8mm 2.8mm;
+    }
+    .p-head {
+      font-size: 14.8pt;
+      font-weight: 800;
+      color: var(--ink-9);
+      line-height: 1.14;
+      letter-spacing: -0.01em;
+    }
+    .p-head.rose { color: #881337; }
+    .p-head.cobalt { color: var(--cobalt-d); }
+    .p-head.amber { color: #92400e; }
+    .p-head.emerald { color: var(--emerald-dd); }
+
+    .p-line {
+      font-size: 12.2pt;
+      font-weight: 500;
+      line-height: 1.24;
+      color: var(--ink-7);
+    }
+    .p-line strong { color: var(--ink-9); font-weight: 800; }
+
+    /* Compact Inline Bullet for Open Gaps */
+    .gap-row {
+      font-size: 12.2pt;
+      line-height: 1.28;
+      color: var(--ink-8);
+    }
+    .gap-row strong.gap-lead {
+      font-size: 13.6pt;
+      font-weight: 800;
+      color: #92400e;
+    }
+
+    /* Cross-Referenced Numbered Rows (1..5 -> Center SVG) */
+    .xref-row { display: flex; align-items: flex-start; gap: 2.8mm; }
+    .xref-badge {
+      width: 7.2mm;
+      height: 7.2mm;
+      border-radius: 50%;
+      background: var(--cobalt);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 13pt;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 0.3mm;
+    }
+    .xref-body { display: flex; flex-direction: column; gap: 0.25mm; }
+    .xref-body .p-head { font-size: 14.2pt; }
+    .xref-body .p-line { font-size: 11.9pt; }
+
+    /* Large Clean Booktabs Tables (12.8-13pt, No Vertical Borders) */
+    table.bt {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8pt;
+    }
+    table.bt thead th {
+      text-align: left;
+      font-weight: 800;
+      color: var(--ink-9);
+      padding: 1.6mm 1.3mm;
+      border-top: 2pt solid var(--ink-9);
+      border-bottom: 1.2pt solid var(--ink-9);
+      white-space: nowrap;
+    }
+    table.bt tbody td {
+      padding: 1.6mm 1.3mm;
+      border-bottom: 0.7pt solid var(--b-light);
+      color: var(--ink-8);
+      font-weight: 500;
+      line-height: 1.12;
+      white-space: nowrap;
+    }
+    table.bt tbody tr:last-child td { border-bottom: 2pt solid var(--ink-9); }
+    table.bt tbody tr.hl-cobalt td {
+      background: var(--cobalt-s);
+      color: var(--cobalt-d);
+      font-weight: 800;
+    }
+    table.bt tbody tr.hl-emerald td {
+      background: var(--emerald-hl);
+      color: var(--emerald-dd);
+      font-weight: 900;
+      border-top: 1.4pt solid var(--emerald);
+      border-bottom: 2pt solid var(--emerald-dd);
+    }
+    .num { text-align: right; font-family: var(--mono); font-weight: 700; }
+    .ctr { text-align: center; font-family: var(--mono); font-weight: 700; }
+
+    .ablation-pill {
+      background: var(--cobalt-s);
+      border: 1.2px solid var(--cobalt-b);
+      border-radius: 1.8mm;
+      padding: 1.6mm 2.8mm;
+      font-size: 11.6pt;
+      font-weight: 600;
+      color: var(--ink-8);
+      line-height: 1.22;
+    }
+    .ablation-pill strong { color: var(--cobalt-d); font-weight: 900; }
+
+    .t-foot {
+      font-size: 10.2pt;
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--ink-5);
+    }
+
+    /* =========================================================================
+       7. COLUMN 2: CENTERPIECE ARCHITECTURE SVG + 3 EXTENSION SUMMARY PILLS
+       ========================================================================= */
+    .arch-card {
+      flex: 1;
+      min-height: 0;
+      background: var(--card);
+      border: 1.5px solid var(--b-mid);
+      border-radius: 2.6mm;
+      padding: 2.6mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .arch-card svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .ext-grid {
+      height: 44mm;
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4mm;
+    }
+    .ext-card {
+      background: var(--emerald-s);
+      border: 1.5px solid var(--emerald-b);
+      border-top: 4.5pt solid var(--emerald);
+      border-radius: 2.4mm;
+      padding: 2.6mm 3.4mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.2mm;
+    }
+    .ext-card.mag {
+      background: var(--magenta-s);
+      border-color: var(--magenta-b);
+      border-top-color: var(--magenta);
+    }
+    .ext-title {
+      font-size: 13.8pt;
+      font-weight: 900;
+      color: var(--emerald-dd);
+      line-height: 1.1;
+    }
+    .ext-card.mag .ext-title { color: var(--magenta-d); }
+    .ext-desc {
+      font-size: 11.8pt;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ink-8);
+    }
+
+    /* =========================================================================
+       8. INTERACTIVE 300 DPI FIGURE DROPZONES (FIG. 1 & FIG. 2)
+       ========================================================================= */
+    .fig-slot {
+      flex: 1;
+      min-height: 76mm;
+      position: relative;
+      background: var(--card);
+      border: 2px dashed #94a3b8;
+      border-radius: 2.6mm;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .fig-slot.fig2 { min-height: 92mm; }
+    .fig-slot:hover, .fig-slot.drag-over { border-color: var(--emerald); background: var(--emerald-s); }
+    .fig-slot.has-img { border-style: solid; border-color: var(--b-mid); background: var(--card); }
+    .fig-slot input[type="file"] { display: none; }
+
+    .fig-bar {
+      flex-shrink: 0;
+      background: #f1f5f9;
+      border-bottom: 1.4px solid var(--b-light);
+      padding: 2mm 3.8mm;
+      font-family: var(--mono);
+      font-size: 13pt;
+      font-weight: 800;
+      color: var(--ink-9);
+      letter-spacing: 0.01em;
+    }
+    .fig-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5mm;
+      overflow: hidden;
+    }
+    .fig-stage img {
+      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .fig-slot.has-img .fig-stage img { display: block; }
+    .fig-slot.has-img .fig-prompt { display: none; }
+
+    .fig-prompt {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2.2mm;
+      padding: 3mm;
+    }
+    .fig-plus {
+      width: 11mm;
+      height: 11mm;
+      border-radius: 50%;
+      background: var(--cobalt-s);
+      border: 1.8px solid var(--cobalt-b);
+      color: var(--cobalt);
+      font-size: 19pt;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fig-p-main {
+      font-size: 12.6pt;
+      font-weight: 700;
+      color: var(--ink-8);
+      line-height: 1.25;
+      max-width: 92%;
+    }
+    .fig-p-sub {
+      font-family: var(--mono);
+      font-size: 10.6pt;
+      font-weight: 700;
+      color: var(--emerald-dd);
+      background: var(--emerald-s);
+      border: 1px solid var(--emerald-b);
+      padding: 0.6mm 3mm;
+      border-radius: 999px;
+    }
+    .fig-cap {
+      flex-shrink: 0;
+      background: #f8fafc;
+      border-top: 1.2px solid var(--b-light);
+      padding: 1.8mm 3.6mm;
+      font-size: 11pt;
+      font-weight: 500;
+      line-height: 1.22;
+      color: var(--ink-5);
+    }
+    .fig-cap strong { color: var(--ink-9); font-weight: 800; }
+
+    .fig-ctrls {
+      display: none;
+      position: absolute;
+      top: 3mm;
+      right: 3mm;
+      z-index: 10;
+      gap: 2mm;
+      background: rgba(15, 23, 42, 0.9);
+      padding: 1.5mm 2.5mm;
+      border-radius: 1.6mm;
+    }
+    .fig-slot.has-img:hover .fig-ctrls { display: flex; }
+    .fig-cbtn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 10.5pt;
+      font-weight: 700;
+      padding: 1mm 2.8mm;
+      border-radius: 1.2mm;
+      cursor: pointer;
+    }
+    .fig-cbtn:hover { background: rgba(255, 255, 255, 0.26); }
+    .fig-cbtn.danger:hover { background: #dc2626; border-color: #fca5a5; }
+
+    /* =========================================================================
+       9. FOOTER BAR (~17.5mm) WITH SYNCED REAL LOGOS
+       ========================================================================= */
+    .poster-footer {
+      height: 17.5mm;
+      flex-shrink: 0;
+      border-top: 1.5px solid var(--b-mid);
+      padding: 2mm 1mm 0 1mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6mm;
+    }
+    .footer-refs {
+      font-size: 11.4pt;
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--ink-5);
+    }
+    .footer-refs strong { color: var(--ink-9); font-weight: 800; }
+
+    .footer-inst {
+      display: inline-flex;
+      align-items: center;
+      gap: 3.5mm;
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 1.4px solid var(--b-mid);
+      border-radius: 2.2mm;
+      padding: 1.2mm 4.2mm;
+    }
+    .footer-inst .logo-ens-img,
+    .footer-inst .logo-ens-fallback,
+    .footer-inst .logo-mva-custom { height: 9.5mm; }
+    .footer-inst .mva-badge { height: 9.5mm; gap: 1.8mm; }
+    .footer-inst .mva-sup { font-size: 6.2pt; }
+    .footer-inst .mva-main { font-size: 13.5pt; }
+    .footer-inst .mva-vrule { height: 8mm; }
+    .footer-inst .mva-right { font-size: 7.4pt; }
+    .footer-inst .crest-sep { height: 8mm; }
+
+    .footer-inst-txt {
+      font-size: 11.8pt;
+      font-weight: 800;
+      color: var(--ink-9);
+      white-space: nowrap;
+    }
+
+    .hidden-file-input { display: none; }
+
+    /* =========================================================================
+       10. EXACT A1 PRINT ENGINE (841mm × 594mm)
+       ========================================================================= */
+    @page { size: 841mm 594mm; margin: 0; }
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        width: 841mm !important;
+        height: 594mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+      }
+      .toolbar, .guide-overlay, .fig-ctrls { display: none !important; }
+      .stage { padding: 0 !important; margin: 0 !important; display: block !important; overflow: visible !important; }
+      .poster-holder, .poster-wrapper {
+        transform: none !important;
+        width: 841mm !important;
+        height: 594mm !important;
+      }
+      #poster-canvas {
+        box-shadow: none !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden Synchronized Logo File Inputs (Updating once syncs BOTH Header & Footer) -->
+  <input type="file" id="upload-logo-ens" class="hidden-file-input" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+  <input type="file" id="upload-logo-mva" class="hidden-file-input" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+
+  <!-- Interactive Studio Toolbar (Hidden in Print) -->
+  <div class="toolbar" role="toolbar" aria-label="A1 Poster Studio Controls">
+    <span class="tb-badge">A1 Landscape · 841 × 594 mm</span>
+    <div class="tb-grp">
+      <button class="tb-btn active" id="btn-fit" onclick="setZoom('fit')">Fit</button>
+      <button class="tb-btn" id="btn-50" onclick="setZoom(0.5)">50%</button>
+      <button class="tb-btn" id="btn-75" onclick="setZoom(0.75)">75%</button>
+      <button class="tb-btn" id="btn-100" onclick="setZoom(1.0)">100%</button>
+    </div>
+    <div class="tb-grp">
+      <button class="tb-btn" id="btn-guides" onclick="toggleGuides()">Show Print Guides (4×A3 / 8×A4)</button>
+    </div>
+    <div class="tb-grp">
+      <button class="tb-btn primary" onclick="window.print()">Print / Export A1 PDF</button>
+    </div>
+    <span class="tb-hint">Click logos or Fig. 1 / Fig. 2 to upload local PNG/SVG</span>
+  </div>
+
+  <!-- Exact A1 Landscape Poster Stage -->
+  <div class="stage">
+    <div class="poster-holder" id="scaleHolder">
+      <div class="poster-wrapper" id="scaleWrapper">
+        <main id="poster-canvas">
+
+          <!-- Print Cut / Fold Guides Overlay (4×A3 at 420.5mm & 297mm + 8×A4 subdivisions) -->
+          <div class="guide-overlay" aria-hidden="true">
+            <div class="guide-v-main"></div>
+            <div class="guide-h-main"></div>
+            <div class="guide-v-sub s1"></div>
+            <div class="guide-v-sub s3"></div>
+            <span class="guide-tag gt-tl">A3 · Top-Left (420.5 × 297 mm)</span>
+            <span class="guide-tag gt-tr">A3 · Top-Right (420.5 × 297 mm)</span>
+            <span class="guide-tag gt-bl">A3 · Bottom-Left (420.5 × 297 mm)</span>
+            <span class="guide-tag gt-br">A3 · Bottom-Right (420.5 × 297 mm)</span>
+            <span class="gt-sub s1">A4 · 210.25mm</span>
+            <span class="gt-sub s2">A3 Center · 420.5mm</span>
+            <span class="gt-sub s3">A4 · 630.75mm</span>
+          </div>
+
+          <!-- =================================================================
+               1. HEADER BAND (~63mm)
+               ================================================================= -->
+          <header class="poster-header">
+            <div class="h-left">
+              <h1 class="p-title">
+                PointACT for 3D Robotic Manipulation:
+                <span class="p-title-accent">Multi-Scale Interaction &amp; Language-Guided Pooling</span>
+              </h1>
+              <div class="p-sub">Critical Analysis &amp; Extensions of PointACT (Shizhe Chen, Paul Pacaud, Cordelia Schmid — Inria, ENS, CNRS, PSL)</div>
+              <div class="p-author">Amine Meddeb &nbsp;·&nbsp; Master MVA, ENS Paris-Saclay &nbsp;·&nbsp; Robotics Course</div>
+            </div>
+
+            <div class="h-right">
+              <!-- Top Row: Institutional Pill Crest with Real ENS Paris-Saclay PNG + Master M2 MVA Badge -->
+              <div class="crest-pill">
+                <div class="crest-logos">
+                  <!-- Real ENS Paris-Saclay + Université Paris-Saclay PNG from Wikipedia (with offline vector fallback) -->
+                  <div class="logo-slot" data-logo="ens" title="Click to replace ENS Paris-Saclay logo with a local PNG/SVG (syncs header & footer)">
+                    <img
+                      class="logo-ens-img"
+                      src="https://fr.wikipedia.org/wiki/Special:FilePath/LOGOS_ENS-PARIS-SACLAY_UPSAY_2.png"
+                      alt="ENS Paris-Saclay"
+                      crossorigin="anonymous"
+                      onerror="this.parentElement.classList.add('is-fallback')"
+                    />
+                    <!-- Clean Offline Fallback Vector Badge (#62003C burgundy + #00778B teal) -->
+                    <svg class="logo-ens-fallback" viewBox="0 0 180 48" xmlns="http://www.w3.org/2000/svg" aria-label="ENS Paris-Saclay">
+                      <rect x="1" y="3" width="42" height="42" rx="7" fill="#62003C"/>
+                      <path d="M10 34 L10 18 L22 10 L34 18 L34 34" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+                      <line x1="16" y1="34" x2="16" y2="20" stroke="#7dd3fc" stroke-width="2.2"/>
+                      <line x1="22" y1="34" x2="22" y2="17" stroke="#ffffff" stroke-width="2.4"/>
+                      <line x1="28" y1="34" x2="28" y2="20" stroke="#7dd3fc" stroke-width="2.2"/>
+                      <line x1="8" y1="35" x2="36" y2="35" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                      <text x="51" y="22" font-family="Inter,sans-serif" font-size="16" font-weight="900" fill="#62003C" letter-spacing="0.02em">ENS</text>
+                      <text x="51" y="38" font-family="Inter,sans-serif" font-size="12.5" font-weight="800" fill="#00778B" letter-spacing="0.02em">PARIS-SACLAY</text>
+                    </svg>
+                  </div>
+
+                  <div class="crest-sep"></div>
+
+                  <!-- Master M2 MVA Official-Style Typographic Badge -->
+                  <div class="logo-slot" data-logo="mva" title="Click to replace Master M2 MVA logo with a local PNG/SVG (syncs header & footer)">
+                    <div class="mva-badge">
+                      <div class="mva-left">
+                        <span class="mva-sup">MASTER M2</span>
+                        <span class="mva-main">MVA</span>
+                      </div>
+                      <div class="mva-vrule"></div>
+                      <div class="mva-right">
+                        <span>Mathématiques</span>
+                        <span>Vision · Apprentissage</span>
+                      </div>
+                    </div>
+                    <img class="logo-mva-custom" alt="Master M2 MVA" />
+                  </div>
+                </div>
+
+                <span class="crest-course">Robotics</span>
+              </div>
+
+              <!-- Bottom Row: 3 Large Single-Line KPI Cards -->
+              <div class="kpi-grid">
+                <div class="kpi cobalt">
+                  <div class="kpi-val">97.4% → 98.4%</div>
+                  <div class="kpi-lbl">Nominal SR</div>
+                  <div class="kpi-d">+4.8 vs. Baseline</div>
+                </div>
+                <div class="kpi emerald">
+                  <div class="kpi-val">67.4% → 76.0%</div>
+                  <div class="kpi-lbl">Object Shift</div>
+                  <div class="kpi-d">+8.6 pts (3.5 cm)</div>
+                </div>
+                <div class="kpi navy">
+                  <div class="kpi-val">77.1% → 83.6%</div>
+                  <div class="kpi-lbl">4-Regime Mean</div>
+                  <div class="kpi-d">+6.5 pts overall</div>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <!-- =================================================================
+               2. SOBER KEY FINDING BANNER (~22mm)
+               ================================================================= -->
+          <div class="finding">
+            <span class="finding-pill">KEY FINDING</span>
+            <div class="finding-txt">
+              Language-Guided Window Pooling lifts PointACT to <span class="hl-blue">98.4% Nominal</span> and <span class="hl-green">+8.6 pts Object Shift</span> — proving architectural 3D-language grounding outperforms test-time recovery heuristics.
+            </div>
+          </div>
+
+          <!-- =================================================================
+               3. MAIN 3-COLUMN BODY (30.5fr | 37.5fr | 32fr, gap 7mm)
+               ================================================================= -->
+          <div class="poster-body">
+
+            <!-- ================= COLUMN 1 (30.5%): ORIGINAL POINTACT PAPER ================= -->
+            <section class="col">
+              <div class="sec-bar cobalt">
+                <span class="sec-num">01</span>
+                <h2 class="sec-title">Original PointACT Paper</h2>
+              </div>
+
+              <!-- Card 1: Why Prior 3D VLAs Fail -->
+              <div class="card rose">
+                <div class="c-head">
+                  <h3 class="c-title rose">Why Prior 3D VLAs Fail</h3>
+                </div>
+                <div class="p-list">
+                  <div class="p-item rose-tile">
+                    <div class="p-head rose">2D-Only Policies</div>
+                    <div class="p-line">Lack explicit 3D geometry; monocular depth is ambiguous.</div>
+                  </div>
+                  <div class="p-item rose-tile">
+                    <div class="p-head rose">Monolithic 3D → VLM</div>
+                    <div class="p-line">Disrupts semantics — <code>EO1+Point</code> drops <strong>73.2% → 18.6%</strong> (RLBench).</div>
+                  </div>
+                  <div class="p-item rose-tile">
+                    <div class="p-head rose">Coarse Dual-System</div>
+                    <div class="p-line">Final-layer 3D pooling (<code>GR00T+Point</code>) loses local geometry.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 2: How PointACT Solves It (1-5 -> Center) -->
+              <div class="card cobalt">
+                <div class="c-head">
+                  <h3 class="c-title cobalt">How PointACT Solves It (①–⑤ → Center)</h3>
+                  <span class="c-pill">Center Diagram</span>
+                </div>
+                <div class="p-list">
+                  <div class="xref-row">
+                    <span class="xref-badge">1</span>
+                    <div class="xref-body">
+                      <div class="p-head cobalt">Frozen VLM (<code>Qwen2.5-VL-3B</code>)</div>
+                      <div class="p-line">Encodes RGB + text once (<code>0∇</code>), zero forgetting.</div>
+                    </div>
+                  </div>
+                  <div class="xref-row">
+                    <span class="xref-badge">2</span>
+                    <div class="xref-body">
+                      <div class="p-head cobalt">Pretrained 3D Pyramid (<code>PTv3</code>)</div>
+                      <div class="p-line">Concerto 5-stage encoder (<code>4096 → 16</code> pts).</div>
+                    </div>
+                  </div>
+                  <div class="xref-row">
+                    <span class="xref-badge">3</span>
+                    <div class="xref-body">
+                      <div class="p-head cobalt">Bottleneck Window Attn (BWSA)</div>
+                      <div class="p-line">Local 3D-action fusion in linear complexity.</div>
+                    </div>
+                  </div>
+                  <div class="xref-row">
+                    <span class="xref-badge">4</span>
+                    <div class="xref-body">
+                      <div class="p-head cobalt">Dual FFNs + VLM Cross-Attn</div>
+                      <div class="p-line">Distinct motor/3D spaces + 2D guidance.</div>
+                    </div>
+                  </div>
+                  <div class="xref-row">
+                    <span class="xref-badge">5</span>
+                    <div class="xref-body">
+                      <div class="p-head cobalt">Continuous MLP Head (LIBERO)</div>
+                      <div class="p-line">Predicts <code>H=16</code> delta actions (execute <code>k=8</code>).</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 3: Original LIBERO Benchmark (Table I & III) -->
+              <div class="card">
+                <div class="c-head">
+                  <h3 class="c-title">Original LIBERO Benchmark (Table I &amp; III)</h3>
+                  <span class="c-pill slate">500 ep./suite</span>
+                </div>
+                <table class="bt">
+                  <thead>
+                    <tr>
+                      <th>Model (Params)</th>
+                      <th class="ctr">Cam</th>
+                      <th class="num">Spatial</th>
+                      <th class="num">Long</th>
+                      <th class="num">Avg</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>OpenVLA (7B, 2D)</td><td class="ctr">1</td><td class="num">84.7%</td><td class="num">53.7%</td><td class="num">76.5%</td></tr>
+                    <tr><td>GR00T-N1.5 (3B, 2D)</td><td class="ctr">2</td><td class="num">92.0%</td><td class="num">76.0%</td><td class="num">86.5%</td></tr>
+                    <tr><td>EO1 Reprod. (3B, 2D)</td><td class="ctr">1</td><td class="num">91.8%</td><td class="num">85.6%</td><td class="num">93.1%</td></tr>
+                    <tr class="hl-cobalt"><td>PointACT (Paper, 3B)</td><td class="ctr">1</td><td class="num">97.4%</td><td class="num">90.6%</td><td class="num">96.0%</td></tr>
+                  </tbody>
+                </table>
+                <div class="ablation-pill">
+                  3D Ablation (Spatial): EO1+Pt 94.0% · GR00T+Pt 92.0% · <strong>PointACT 97.4% (300M)</strong>
+                </div>
+              </div>
+
+              <!-- Card 4: Open Gaps (-> ★M1-M3) -->
+              <div class="card amber">
+                <div class="c-head">
+                  <h3 class="c-title amber">Open Gaps (→ ★M1–M3)</h3>
+                </div>
+                <div class="p-list">
+                  <div class="gap-row"><strong class="gap-lead">Static Scenes:</strong> Open-loop <code>k=8</code> deadlocks under target shift or drift.</div>
+                  <div class="gap-row"><strong class="gap-lead">Blind Mean Pool (★M1):</strong> Uniform <code>1/K</code> weights distractors = target.</div>
+                  <div class="gap-row"><strong class="gap-lead">No 3D Semantics (★M2–M3):</strong> Points ignore VLM &amp; depth occlusions.</div>
+                </div>
+              </div>
+
+              <!-- FIG. 1: Interactive VLM Attention Coefficients Dropzone -->
+              <div class="fig-slot" id="slot-fig1">
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+                <div class="fig-bar">FIG. 1 — VLM ATTENTION COEFFICIENTS (α_k)</div>
+                <div class="fig-stage">
+                  <img alt="VLM Attention Coefficients" />
+                  <div class="fig-prompt">
+                    <div class="fig-plus">+</div>
+                    <div class="fig-p-main">Click or drop 300 DPI PNG — Window Pooling α_k Map</div>
+                    <div class="fig-p-sub">viz_01 / viz_03 / viz_06</div>
+                  </div>
+                  <div class="fig-ctrls">
+                    <button type="button" class="fig-cbtn" data-act="replace">Replace</button>
+                    <button type="button" class="fig-cbtn danger" data-act="clear">Clear</button>
+                  </div>
+                </div>
+                <div class="fig-cap">
+                  <strong>Fig. 1:</strong> Dynamic <code>α_k</code> focus on target bowl vs. static background.
+                </div>
+              </div>
+            </section>
+
+            <!-- ================= COLUMN 2 (37.5% CENTERPIECE): ARCHITECTURE SVG ================= -->
+            <section class="col">
+              <div class="sec-bar slate">
+                <span class="sec-num">02</span>
+                <h2 class="sec-title">Architecture &amp; Our Extensions</h2>
+              </div>
+
+              <!-- Huge, Extra-Legible Dual-Stream Architecture SVG (13px-19px Bold Text) -->
+              <div class="arch-card">
+                <svg viewBox="0 0 920 1230" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" style="font-family:'Inter',sans-serif;">
+                  <defs>
+                    <marker id="m-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#0f172a"/></marker>
+                    <marker id="m-vio" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#6d28d9"/></marker>
+                    <marker id="m-amb" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#d97706"/></marker>
+                    <marker id="m-sky" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#0284c7"/></marker>
+                    <marker id="m-em" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#059669"/></marker>
+                  </defs>
+
+                  <!-- ==================== TOP ROW: 3 INPUTS (y=8..134) ==================== -->
+                  <!-- Far-Left Violet ①: Frozen VLM -->
+                  <rect x="8" y="8" width="256" height="126" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2.8"/>
+                  <circle cx="30" cy="30" r="14" fill="#1d4ed8"/><text x="30" y="35.5" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" font-family="JetBrains Mono,monospace">1</text>
+                  <text x="52" y="35.5" font-size="15.5" font-weight="900" fill="#6d28d9">Qwen2.5-VL-3B</text>
+                  <text x="136" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">Frozen (0∇) · RGB I_t + Text L</text>
+                  <rect x="20" y="76" width="232" height="30" rx="7" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.5"/>
+                  <text x="136" y="96.5" text-anchor="middle" font-size="14.5" font-weight="800" fill="#5b21b6" font-family="JetBrains Mono,monospace">Z_vlm (L × 512)</text>
+                  <text x="136" y="124" text-anchor="middle" font-size="12.5" font-weight="800" fill="#047857">2D RGB Intact ✓</text>
+
+                  <!-- Center-Left Amber: Action Stream Init -->
+                  <rect x="276" y="8" width="314" height="126" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2.8"/>
+                  <rect x="290" y="18" width="218" height="24" rx="6" fill="#d97706"/>
+                  <text x="399" y="35" text-anchor="middle" font-size="13.5" font-weight="900" fill="#fff">ACTION INIT (M = 17)</text>
+                  <text x="433" y="68" text-anchor="middle" font-size="14.5" font-weight="800" fill="#0f172a">16 Queries + Robot State s_t</text>
+                  <rect x="296" y="84" width="274" height="34" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
+                  <text x="433" y="106.5" text-anchor="middle" font-size="15.5" font-weight="900" fill="#b45309" font-family="JetBrains Mono,monospace">Z_a^(0) ∈ ℝ^(17 × 64)</text>
+
+                  <!-- Right Sky Blue: 3D Point Cloud -->
+                  <rect x="602" y="8" width="310" height="126" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="2.8"/>
+                  <rect x="616" y="18" width="212" height="24" rx="6" fill="#0284c7"/>
+                  <text x="722" y="35" text-anchor="middle" font-size="13.5" font-weight="900" fill="#fff">3D POINT CLOUD P_t</text>
+                  <text x="757" y="68" text-anchor="middle" font-size="14.5" font-weight="800" fill="#0f172a">Voxel 1 cm · N_0 ≤ 4096</text>
+                  <rect x="634" y="84" width="246" height="34" rx="7" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.6"/>
+                  <text x="757" y="106.5" text-anchor="middle" font-size="15.5" font-weight="900" fill="#0369a1" font-family="JetBrains Mono,monospace">P_t ∈ ℝ^(N_0 × 6)</text>
+
+                  <!-- Vertical Violet Frozen VLM Bus Rail (Far Left x=16..56) -->
+                  <line x1="36" y1="134" x2="36" y2="150" stroke="#6d28d9" stroke-width="3.6"/>
+                  <rect x="16" y="150" width="40" height="656" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2.6"/>
+                  <text x="36" y="478" text-anchor="middle" font-size="15" font-weight="900" fill="#6d28d9" transform="rotate(-90 36 478)" letter-spacing="0.04em">FROZEN VLM BUS  (Z_vlm : L × 512)</text>
+
+                  <!-- Action Stream Entry Arrow (Amber) -->
+                  <path d="M433 134 L433 176 L282 176 L282 300" fill="none" stroke="#d97706" stroke-width="3" marker-end="url(#m-amb)"/>
+
+                  <!-- Point Cloud Entry Arrow into ★M3 -->
+                  <line x1="757" y1="134" x2="757" y2="146" stroke="#0284c7" stroke-width="3" marker-end="url(#m-sky)"/>
+
+                  <!-- Magenta ★M3 Semantic Point-Dropout (y=148..210) -->
+                  <rect x="602" y="148" width="310" height="62" rx="10" fill="#fdf2f8" stroke="#db2777" stroke-width="2.8" stroke-dasharray="7,4"/>
+                  <text x="757" y="173" text-anchor="middle" font-size="14" font-weight="900" fill="#be185d">★M3 Semantic Point-Dropout</text>
+                  <text x="757" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#831843">Train Only (p=0.40) · Spheres + Jitter</text>
+
+                  <line x1="757" y1="210" x2="757" y2="224" stroke="#0284c7" stroke-width="3" marker-end="url(#m-sky)"/>
+
+                  <!-- ==================== DARK PTv3 CONTAINER ② (y=226..1094) ==================== -->
+                  <rect x="68" y="226" width="844" height="868" rx="12" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                  <rect x="68" y="226" width="844" height="38" rx="10" fill="#0f172a"/>
+                  <circle cx="92" cy="245" r="13" fill="#1d4ed8"/><text x="92" y="250" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" font-family="JetBrains Mono,monospace">2</text>
+                  <text x="488" y="251" text-anchor="middle" font-size="15.5" font-weight="900" fill="#ffffff" letter-spacing="0.02em">PTv3 CONCERTO BACKBONE (5 Stages · 24 Blocks) + ACTION STREAM</text>
+
+                  <!-- Tinted Left (Action) & Right (Point) Vertical Lanes -->
+                  <rect x="80" y="272" width="390" height="660" rx="8" fill="#fffbeb" fill-opacity="0.58" stroke="#fde68a" stroke-width="1.4"/>
+                  <text x="275" y="290" text-anchor="middle" font-size="13.2" font-weight="900" fill="#b45309">ACTION STREAM (M = 17 FIXED)</text>
+
+                  <rect x="480" y="272" width="420" height="660" rx="8" fill="#f0f9ff" fill-opacity="0.62" stroke="#bae6fd" stroke-width="1.4"/>
+                  <text x="690" y="290" text-anchor="middle" font-size="13.2" font-weight="900" fill="#0369a1">3D POINT STREAM (N_s ↓)</text>
+
+                  <!-- Inner Dashed Block l Container (y=298..826) -->
+                  <rect x="88" y="298" width="804" height="528" rx="10" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="7,4"/>
+
+                  <!-- (a) Broadcast Action ③ (Left Amber, y=306..372) -->
+                  <rect x="98" y="306" width="362" height="66" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2.4"/>
+                  <circle cx="118" cy="328" r="12" fill="#1d4ed8"/><text x="118" y="333" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" font-family="JetBrains Mono,monospace">3</text>
+                  <text x="138" y="333" font-size="14.5" font-weight="900" fill="#b45309">(a) Broadcast Z_a^(l) (17×C_s)</text>
+                  <text x="279" y="359" text-anchor="middle" font-size="13.2" font-weight="700" fill="#334155">1 copy per window W_k</text>
+
+                  <!-- (b) PTv3 Windows ③ (Right Sky Blue, y=306..372) -->
+                  <rect x="490" y="306" width="392" height="66" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="2.4"/>
+                  <circle cx="510" cy="328" r="12" fill="#1d4ed8"/><text x="510" y="333" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" font-family="JetBrains Mono,monospace">3</text>
+                  <text x="530" y="333" font-size="14.5" font-weight="900" fill="#0369a1">(b) PTv3 Windows W₁…W₄ (K_s)</text>
+                  <g transform="translate(502, 342)">
+                    <rect x="0" y="0" width="86" height="23" rx="5" fill="#fff" stroke="#38bdf8" stroke-width="1.4"/><text x="43" y="16" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0369a1">W₁</text>
+                    <rect x="94" y="0" width="86" height="23" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><text x="137" y="16" text-anchor="middle" font-size="12.5" font-weight="900" fill="#065f46">W₂ ★</text>
+                    <rect x="188" y="0" width="86" height="23" rx="5" fill="#fff" stroke="#38bdf8" stroke-width="1.4"/><text x="231" y="16" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0369a1">W₃</text>
+                    <rect x="282" y="0" width="86" height="23" rx="5" fill="#fff" stroke="#38bdf8" stroke-width="1.4"/><text x="325" y="16" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0369a1">W₄</text>
+                  </g>
+
+                  <!-- 4 Amber + 4 Sky Blue Arrows into BWSA -->
+                  <path d="M279 372 L279 382 M168 382 L752 382" fill="none" stroke="#d97706" stroke-width="2.2"/>
+                  <line x1="168" y1="382" x2="168" y2="400" stroke="#d97706" stroke-width="2.2" marker-end="url(#m-amb)"/>
+                  <line x1="362" y1="382" x2="362" y2="400" stroke="#d97706" stroke-width="2.2" marker-end="url(#m-amb)"/>
+                  <line x1="558" y1="382" x2="558" y2="400" stroke="#d97706" stroke-width="2.2" marker-end="url(#m-amb)"/>
+                  <line x1="752" y1="382" x2="752" y2="400" stroke="#d97706" stroke-width="2.2" marker-end="url(#m-amb)"/>
+
+                  <path d="M686 372 L686 391 M232 391 L816 391" fill="none" stroke="#0284c7" stroke-width="2.2"/>
+                  <line x1="232" y1="391" x2="232" y2="400" stroke="#0284c7" stroke-width="2.2" marker-end="url(#m-sky)"/>
+                  <line x1="426" y1="391" x2="426" y2="400" stroke="#0284c7" stroke-width="2.2" marker-end="url(#m-sky)"/>
+                  <line x1="622" y1="391" x2="622" y2="400" stroke="#0284c7" stroke-width="2.2" marker-end="url(#m-sky)"/>
+                  <line x1="816" y1="391" x2="816" y2="400" stroke="#0284c7" stroke-width="2.2" marker-end="url(#m-sky)"/>
+
+                  <!-- (c) Bottleneck Window Self-Attention (BWSA) ③ (y=402..502) -->
+                  <rect x="98" y="402" width="784" height="100" rx="10" fill="#f8fafc" stroke="#0f172a" stroke-width="2.6"/>
+                  <circle cx="118" cy="422" r="12" fill="#1d4ed8"/><text x="118" y="427" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" font-family="JetBrains Mono,monospace">3</text>
+                  <text x="138" y="427" font-size="15.5" font-weight="900" fill="#0f172a">(c) Bottleneck Window Self-Attention (BWSA)</text>
+
+                  <g transform="translate(110, 439)">
+                    <rect x="0" y="0" width="182" height="54" rx="7" fill="#fff" stroke="#cbd5e1" stroke-width="1.6"/>
+                    <text x="91" y="21" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0284c7" font-family="JetBrains Mono,monospace">W₁: Z_p ↔ Z_a</text>
+                    <text x="91" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="#b45309">→ X̂_(1,a)</text>
+
+                    <rect x="193" y="0" width="184" height="54" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2.4"/>
+                    <text x="285" y="21" text-anchor="middle" font-size="13.5" font-weight="900" fill="#065f46" font-family="JetBrains Mono,monospace">W₂: Z_p ↔ Z_a</text>
+                    <text x="285" y="42" text-anchor="middle" font-size="13" font-weight="900" fill="#059669">→ X̂_(2,a) ★</text>
+
+                    <rect x="388" y="0" width="182" height="54" rx="7" fill="#fff" stroke="#cbd5e1" stroke-width="1.6"/>
+                    <text x="479" y="21" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0284c7" font-family="JetBrains Mono,monospace">W₃: Z_p ↔ Z_a</text>
+                    <text x="479" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="#b45309">→ X̂_(3,a)</text>
+
+                    <rect x="581" y="0" width="180" height="54" rx="7" fill="#fff" stroke="#cbd5e1" stroke-width="1.6"/>
+                    <text x="671" y="21" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0284c7" font-family="JetBrains Mono,monospace">W₄: Z_p ↔ Z_a</text>
+                    <text x="671" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="#b45309">→ X̂_(4,a)</text>
+                  </g>
+
+                  <!-- Split rails below BWSA -->
+                  <line x1="279" y1="502" x2="279" y2="532" stroke="#d97706" stroke-width="2.8" marker-end="url(#m-amb)"/>
+                  <rect x="290" y="507" width="136" height="20" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+                  <text x="358" y="521" text-anchor="middle" font-size="12.5" font-weight="800" fill="#b45309">K_s copies</text>
+
+                  <line x1="686" y1="502" x2="686" y2="636" stroke="#0284c7" stroke-width="2.8" marker-end="url(#m-sky)"/>
+                  <rect x="554" y="556" width="264" height="44" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+                  <text x="686" y="584" text-anchor="middle" font-size="14" font-weight="900" fill="#0369a1">N_s points reassembled</text>
+
+                  <!-- ★M1 Left Emerald: Window Language Pooling (y=534..622) -->
+                  <line x1="56" y1="578" x2="96" y2="578" stroke="#059669" stroke-width="3" marker-end="url(#m-em)"/>
+                  <rect x="57" y="556" width="46" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+                  <text x="80" y="569.5" text-anchor="middle" font-size="11.5" font-weight="900" fill="#065f46" font-family="JetBrains Mono,monospace">★q_vlm</text>
+
+                  <rect x="98" y="534" width="362" height="88" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="3.2"/>
+                  <text x="110" y="558" font-size="14.2" font-weight="900" fill="#064e3b">★M1 (d) Window LangPool</text>
+                  <text x="110" y="582" font-size="14" font-weight="800" font-family="JetBrains Mono,monospace" fill="#0f172a">Ẑ_a = Σ α_k X̂_(k,a)</text>
+                  <rect x="110" y="592" width="128" height="22" rx="5" fill="#059669"/>
+                  <text x="174" y="607.5" text-anchor="middle" font-size="12.5" font-weight="900" fill="#fff">See Fig. 1</text>
+
+                  <!-- Crisp α1..α4 Bar Chart inside ★M1 -->
+                  <g transform="translate(342, 544)">
+                    <rect x="0" y="0" width="108" height="68" rx="6" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.4"/>
+                    <rect x="10" y="34" width="16" height="14" rx="2.5" fill="#94a3b8"/>
+                    <rect x="34" y="8" width="16" height="40" rx="2.5" fill="#059669"/>
+                    <rect x="58" y="37" width="16" height="11" rx="2.5" fill="#94a3b8"/>
+                    <rect x="82" y="28" width="16" height="20" rx="2.5" fill="#34d399"/>
+                    <text x="18" y="62" text-anchor="middle" font-size="11.5" font-weight="800" fill="#475569">α₁</text>
+                    <text x="42" y="62" text-anchor="middle" font-size="12" font-weight="900" fill="#047857">α₂</text>
+                    <text x="66" y="62" text-anchor="middle" font-size="11.5" font-weight="800" fill="#475569">α₃</text>
+                    <text x="90" y="62" text-anchor="middle" font-size="11.5" font-weight="800" fill="#475569">α₄</text>
+                  </g>
+
+                  <line x1="279" y1="622" x2="279" y2="636" stroke="#d97706" stroke-width="2.8" marker-end="url(#m-amb)"/>
+
+                  <!-- (e) Dual FFNs ④ (y=638..686) -->
+                  <rect x="98" y="638" width="362" height="48" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2.3"/>
+                  <circle cx="118" cy="662" r="12" fill="#1d4ed8"/><text x="118" y="667" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" font-family="JetBrains Mono,monospace">4</text>
+                  <text x="294" y="667" text-anchor="middle" font-size="15.5" font-weight="900" fill="#b45309">(e) Action FFN [Base]</text>
+
+                  <rect x="490" y="638" width="392" height="48" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="2.3"/>
+                  <circle cx="510" cy="662" r="12" fill="#1d4ed8"/><text x="510" y="667" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" font-family="JetBrains Mono,monospace">4</text>
+                  <text x="698" y="667" text-anchor="middle" font-size="15.5" font-weight="900" fill="#0369a1">(e) Point FFN [Base]</text>
+
+                  <line x1="279" y1="686" x2="279" y2="702" stroke="#d97706" stroke-width="2.8" marker-end="url(#m-amb)"/>
+                  <line x1="686" y1="686" x2="686" y2="730" stroke="#0284c7" stroke-width="2.8" marker-end="url(#m-sky)"/>
+
+                  <!-- (f) Action -> VLM Cross-Attn ④ (y=704..772) -->
+                  <line x1="56" y1="738" x2="96" y2="738" stroke="#6d28d9" stroke-width="2.8" marker-end="url(#m-vio)"/>
+                  <rect x="59" y="716" width="36" height="18" rx="4" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.4"/>
+                  <text x="77" y="729.5" text-anchor="middle" font-size="11.5" font-weight="900" fill="#6d28d9" font-family="JetBrains Mono,monospace">K,V</text>
+
+                  <rect x="98" y="704" width="362" height="68" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2.4"/>
+                  <circle cx="118" cy="726" r="12" fill="#1d4ed8"/><text x="118" y="731" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" font-family="JetBrains Mono,monospace">4</text>
+                  <text x="138" y="731" font-size="14.5" font-weight="900" fill="#b45309">(f) Action → VLM Cross-Attn</text>
+                  <text x="279" y="758" text-anchor="middle" font-size="13.5" font-weight="800" font-family="JetBrains Mono,monospace" fill="#0f172a">Q = Ẑ_a , K,V = Z_vlm</text>
+
+                  <!-- ★M2 Right Emerald: Gated Point Cross-Attn (y=732..818) -->
+                  <line x1="56" y1="794" x2="488" y2="794" stroke="#059669" stroke-width="3" marker-end="url(#m-em)"/>
+                  <rect x="96" y="775" width="154" height="19" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+                  <text x="173" y="789" text-anchor="middle" font-size="11.5" font-weight="900" fill="#065f46" font-family="JetBrains Mono,monospace">★ K,V = Z_vlm</text>
+
+                  <!-- Action rail bridging cleanly over green line with white halo -->
+                  <line x1="279" y1="772" x2="279" y2="844" stroke="#ffffff" stroke-width="9"/>
+                  <line x1="279" y1="772" x2="279" y2="844" stroke="#d97706" stroke-width="2.8" marker-end="url(#m-amb)"/>
+
+                  <rect x="490" y="732" width="392" height="86" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="3.2"/>
+                  <text x="686" y="758" text-anchor="middle" font-size="14.6" font-weight="900" fill="#064e3b">★M2 (g) Gated Point Cross-Attn</text>
+                  <text x="686" y="782" text-anchor="middle" font-size="13.2" font-weight="800" fill="#047857">14 Blocks · Stages S3–S4</text>
+                  <text x="686" y="806" text-anchor="middle" font-size="13.4" font-weight="800" font-family="JetBrains Mono,monospace" fill="#0f172a">Z_p + tanh(g)·CA(Z_p, Z_vlm)</text>
+
+                  <line x1="686" y1="818" x2="686" y2="844" stroke="#0284c7" stroke-width="2.8" marker-end="url(#m-sky)"/>
+
+                  <!-- (h) Inter-Stage Transition (y=846..924) -->
+                  <rect x="88" y="846" width="804" height="78" rx="9" fill="#f8fafc" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6,3.5"/>
+                  <text x="490" y="866" text-anchor="middle" font-size="13.2" font-weight="900" fill="#334155">(h) INTER-STAGE TRANSITION (s → s+1)</text>
+
+                  <rect x="102" y="874" width="358" height="42" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                  <text x="281" y="900" text-anchor="middle" font-size="14" font-weight="900" fill="#b45309" font-family="JetBrains Mono,monospace">Linear: 17×C_s → 17×C_{s+1}</text>
+
+                  <rect x="490" y="874" width="388" height="42" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                  <text x="684" y="900" text-anchor="middle" font-size="14" font-weight="900" fill="#0369a1" font-family="JetBrains Mono,monospace">3D GridPooling (2× Voxel): N_s↓ C_s↑</text>
+
+                  <!-- Right-Edge Loop-Back Arrow ↻ s → s+1 -->
+                  <path d="M892 886 L904 886 L904 338 L884 338" fill="none" stroke="#475569" stroke-width="2.4" stroke-dasharray="6,3.5" marker-end="url(#m-dark)"/>
+                  <rect x="893" y="562" width="22" height="100" rx="4" fill="#ffffff"/>
+                  <text x="907" y="612" text-anchor="middle" font-size="13" font-weight="900" fill="#334155" transform="rotate(-90 907 612)">↻ s → s+1</text>
+
+                  <!-- (i) 5-Stage PTv3 Pyramid ② (y=944..1082) -->
+                  <rect x="80" y="944" width="820" height="138" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+                  <circle cx="102" cy="966" r="12" fill="#1d4ed8"/><text x="102" y="971" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" font-family="JetBrains Mono,monospace">2</text>
+                  <text x="122" y="971" font-size="15.2" font-weight="900" fill="#0f172a">(i) 5-Stage PTv3 Pyramid (Fine 1 cm → Global Scene)</text>
+
+                  <g transform="translate(92, 986)">
+                    <rect x="0" y="0" width="144" height="84" rx="7" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+                    <rect x="0" y="0" width="144" height="26" rx="6" fill="#0284c7"/><text x="72" y="18" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">S0</text>
+                    <text x="72" y="50" text-anchor="middle" font-size="14" font-weight="800" fill="#0369a1" font-family="JetBrains Mono,monospace">~4096×64</text>
+                    <text x="72" y="72" text-anchor="middle" font-size="12.5" font-weight="800" fill="#059669">★ LangPool</text>
+                    <line x1="146" y1="42" x2="158" y2="42" stroke="#0f172a" stroke-width="2.4" marker-end="url(#m-dark)"/>
+
+                    <g transform="translate(162,0)">
+                      <rect x="0" y="0" width="144" height="84" rx="7" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+                      <rect x="0" y="0" width="144" height="26" rx="6" fill="#0284c7"/><text x="72" y="18" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">S1</text>
+                      <text x="72" y="50" text-anchor="middle" font-size="14" font-weight="800" fill="#0369a1" font-family="JetBrains Mono,monospace">~1024×128</text>
+                      <text x="72" y="72" text-anchor="middle" font-size="12.5" font-weight="800" fill="#059669">★ LangPool</text>
+                      <line x1="146" y1="42" x2="158" y2="42" stroke="#0f172a" stroke-width="2.4" marker-end="url(#m-dark)"/>
+                    </g>
+
+                    <g transform="translate(324,0)">
+                      <rect x="0" y="0" width="144" height="84" rx="7" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+                      <rect x="0" y="0" width="144" height="26" rx="6" fill="#0284c7"/><text x="72" y="18" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">S2</text>
+                      <text x="72" y="50" text-anchor="middle" font-size="14" font-weight="800" fill="#0369a1" font-family="JetBrains Mono,monospace">~256×256</text>
+                      <text x="72" y="72" text-anchor="middle" font-size="12.5" font-weight="800" fill="#059669">★ LangPool</text>
+                      <line x1="146" y1="42" x2="158" y2="42" stroke="#0f172a" stroke-width="2.4" marker-end="url(#m-dark)"/>
+                    </g>
+
+                    <g transform="translate(486,0)">
+                      <rect x="0" y="0" width="148" height="84" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2.4"/>
+                      <rect x="0" y="0" width="148" height="26" rx="6" fill="#059669"/><text x="74" y="18" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">S3</text>
+                      <text x="74" y="50" text-anchor="middle" font-size="14" font-weight="800" fill="#0369a1" font-family="JetBrains Mono,monospace">~64×512</text>
+                      <text x="74" y="72" text-anchor="middle" font-size="12.5" font-weight="900" fill="#065f46">★ 12 PointCA</text>
+                      <line x1="150" y1="42" x2="162" y2="42" stroke="#0f172a" stroke-width="2.4" marker-end="url(#m-dark)"/>
+                    </g>
+
+                    <g transform="translate(652,0)">
+                      <rect x="0" y="0" width="144" height="84" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2.4"/>
+                      <rect x="0" y="0" width="144" height="26" rx="6" fill="#065f46"/><text x="72" y="18" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">S4</text>
+                      <text x="72" y="50" text-anchor="middle" font-size="14" font-weight="800" fill="#0369a1" font-family="JetBrains Mono,monospace">~16×768</text>
+                      <text x="72" y="72" text-anchor="middle" font-size="12.5" font-weight="900" fill="#065f46">★ 2 PointCA</text>
+                    </g>
+                  </g>
+
+                  <!-- Arrow from S4 to Final Output Head -->
+                  <line x1="816" y1="1070" x2="816" y2="1110" stroke="#d97706" stroke-width="3.2" marker-end="url(#m-amb)"/>
+
+                  <!-- ==================== BOTTOM OUTPUT ⑤ (y=1112..1222) ==================== -->
+                  <rect x="68" y="1112" width="844" height="110" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2.8"/>
+                  <circle cx="92" cy="1135" r="13" fill="#1d4ed8"/><text x="92" y="1140" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" font-family="JetBrains Mono,monospace">5</text>
+                  <text x="114" y="1140.5" font-size="16.5" font-weight="900" fill="#b45309">(j) Final MLP Head (LIBERO)</text>
+
+                  <g transform="translate(86, 1154)">
+                    <rect x="0" y="0" width="246" height="56" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.8"/>
+                    <text x="123" y="23" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">Slice s_t</text>
+                    <text x="123" y="45" text-anchor="middle" font-size="14" font-weight="800" fill="#b45309" font-family="JetBrains Mono,monospace">17 → 16 × 768</text>
+
+                    <line x1="248" y1="28" x2="274" y2="28" stroke="#d97706" stroke-width="2.8" marker-end="url(#m-amb)"/>
+
+                    <rect x="278" y="0" width="234" height="56" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.8"/>
+                    <text x="395" y="23" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">Per-Token MLP</text>
+                    <text x="395" y="45" text-anchor="middle" font-size="14" font-weight="800" fill="#b45309" font-family="JetBrains Mono,monospace">768 → 10</text>
+
+                    <line x1="514" y1="28" x2="540" y2="28" stroke="#d97706" stroke-width="2.8" marker-end="url(#m-amb)"/>
+
+                    <rect x="544" y="0" width="264" height="56" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+                    <text x="676" y="23" text-anchor="middle" font-size="14.5" font-weight="900" fill="#b45309">Chunk 16 × 10</text>
+                    <text x="676" y="45" text-anchor="middle" font-size="13.2" font-weight="800" fill="#0f172a">L2 Train · k=8 Test</text>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Bottom 3 Extension Summary Pills -->
+              <div class="ext-grid">
+                <div class="ext-card">
+                  <div class="ext-title">★M1 Window LangPool</div>
+                  <div class="ext-desc">VLM weights <code>α_k</code> suppress distractors.</div>
+                </div>
+                <div class="ext-card">
+                  <div class="ext-title">★M2 Gated Point CA</div>
+                  <div class="ext-desc">14 <code>tanh(g)</code> gates ground deep 3D objects.</div>
+                </div>
+                <div class="ext-card mag">
+                  <div class="ext-title">★M3 Point-Dropout</div>
+                  <div class="ext-desc">Train-only 3D holes; <code>0 ms</code> test cost.</div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ================= COLUMN 3 (32%): OUR EXPERIMENTS & BENCHMARKS ================= -->
+            <section class="col">
+              <div class="sec-bar emerald">
+                <span class="sec-num">03</span>
+                <h2 class="sec-title">Our Experiments &amp; Benchmarks</h2>
+              </div>
+
+              <!-- Card 1: Setup & 4-Regime Stress Test (1× L4) -->
+              <div class="card slate">
+                <div class="c-head">
+                  <h3 class="c-title">Setup &amp; 4-Regime Stress Test (1× L4)</h3>
+                  <span class="c-pill">1× NVIDIA L4</span>
+                </div>
+                <div class="p-list">
+                  <div class="p-item">
+                    <div class="p-head">Frugal Baseline (<code>32k</code> steps)</div>
+                    <div class="p-line">Reaches <strong>93.6%</strong> LIBERO-Spatial Nominal on 1× L4.</div>
+                  </div>
+                  <div class="p-item">
+                    <div class="p-head">Custom MuJoCo Suite</div>
+                    <div class="p-line"><strong>Nominal</strong> · <strong>Object Shift (<code>3.5 cm</code>)</strong> · <strong>Action Noise (<code>σ=0.85</code>)</strong> · <strong>Combined</strong>.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 2: Phase 1: Test-Time Recovery -->
+              <div class="card amber">
+                <div class="c-head">
+                  <h3 class="c-title amber">Phase 1: Test-Time Recovery</h3>
+                </div>
+                <div class="p-list">
+                  <div class="p-item">
+                    <div class="p-head amber">Adaptive Horizon + Backtrack</div>
+                    <div class="p-line">Depth/proprio triggers cut <code>k=8</code>; empty-grasp retract.</div>
+                  </div>
+                  <div class="p-item">
+                    <div class="p-head amber">Ceiling Reached (<code>1,600 ep.</code>)</div>
+                    <div class="p-line"><strong>+6.0 pts</strong> Shift (<strong>6×</strong> fewer calls vs. <code>k=1</code>), <strong>−4 pts</strong> Combined → <em>heuristics insufficient</em>.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 3: Phase 2: Architectural Extensions (k=8) -->
+              <div class="card emerald">
+                <div class="c-head">
+                  <h3 class="c-title emerald">Phase 2: Architectural Extensions (k=8)</h3>
+                  <span class="c-pill emerald">+36.1M</span>
+                </div>
+                <div class="p-list">
+                  <div class="p-item">
+                    <div class="p-head emerald">Language-Guided 3D Modules</div>
+                    <div class="p-line"><code>★M1</code> replaces blind mean (<strong>Fig. 1</strong>); <code>★M2</code> adds 14 gates (<code>S3–S4</code>).</div>
+                  </div>
+                  <div class="p-item">
+                    <div class="p-head emerald">Warm-Start Audit &amp; 2-Phase Fix</div>
+                    <div class="p-line">Uniform LR froze gates (<code>~10⁻⁴</code>). <strong>1-ep. frozen warm-up</strong> + <strong>diff. LR</strong> opens gates <strong>~100×</strong> (<code>3.3×</code> selectivity).</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 4: Final LIBERO-Spatial Summary (Seed 7) -->
+              <div class="card">
+                <div class="c-head">
+                  <h3 class="c-title">Final LIBERO-Spatial Summary (Seed 7)</h3>
+                  <span class="c-pill slate">k=8 Open-Loop</span>
+                </div>
+                <table class="bt">
+                  <thead>
+                    <tr>
+                      <th>Model / Strategy</th>
+                      <th class="num">Nom.</th>
+                      <th class="num">Shift</th>
+                      <th class="num">Noise</th>
+                      <th class="num">Comb.</th>
+                      <th class="num">Mean</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Baseline PointACT (L4)</td><td class="num">93.6</td><td class="num">67.4</td><td class="num">81.6</td><td class="num">65.8</td><td class="num">77.1</td></tr>
+                    <tr><td>Closed-Loop (k=1)*</td><td class="num">—</td><td class="num">63.0</td><td class="num">—</td><td class="num">—</td><td class="num">150c</td></tr>
+                    <tr><td>Adaptive + Backtrack*</td><td class="num">90.0</td><td class="num">70.0</td><td class="num">—</td><td class="num">54.0</td><td class="num">25c</td></tr>
+                    <tr><td>Active Gates (Warm-Up)</td><td class="num">96.8</td><td class="num">74.0</td><td class="num">86.3</td><td class="num">66.3</td><td class="num">80.9</td></tr>
+                    <tr class="hl-emerald"><td>★ Final Model (Window LangPool)</td><td class="num">98.4</td><td class="num">76.0</td><td class="num">87.8</td><td class="num">72.2</td><td class="num">83.6</td></tr>
+                  </tbody>
+                </table>
+                <div class="t-foot">* 100-ep./regime night study vs. k=8 control (96% / 64% / 58%). Main rows: 300–500 ep.</div>
+              </div>
+
+              <!-- FIG. 2: Interactive Robustness Evolution Histogram Dropzone -->
+              <div class="fig-slot fig2" id="slot-fig2">
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+                <div class="fig-bar">FIG. 2 — ROBUSTNESS EVOLUTION HISTOGRAM (4 REGIMES)</div>
+                <div class="fig-stage">
+                  <img alt="Robustness Evolution Histogram" />
+                  <div class="fig-prompt">
+                    <div class="fig-plus">+</div>
+                    <div class="fig-p-main">Click or drop 300 DPI PNG — Benchmark Bar Chart</div>
+                    <div class="fig-p-sub">viz_11 (4-Regime Comparison)</div>
+                  </div>
+                  <div class="fig-ctrls">
+                    <button type="button" class="fig-cbtn" data-act="replace">Replace</button>
+                    <button type="button" class="fig-cbtn danger" data-act="clear">Clear</button>
+                  </div>
+                </div>
+                <div class="fig-cap">
+                  <strong>Fig. 2:</strong> Baseline vs. Active Gates vs. Final Model across all 4 regimes.
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- =================================================================
+               4. FOOTER BAR (~17.5mm) WITH SYNCED REAL INSTITUTIONAL LOGOS
+               ================================================================= -->
+          <footer class="poster-footer">
+            <div class="footer-refs">
+              <strong>References:</strong> [1] Chen et al., PointACT (RSS'26) &nbsp;·&nbsp; [2] Wu et al., PTv3 (CVPR'24) &nbsp;·&nbsp; [3] Zhang et al., Concerto (2025) &nbsp;·&nbsp; [4] Liu et al., LIBERO (NeurIPS'23)
+            </div>
+
+            <div class="footer-inst">
+              <!-- Synced Real ENS Paris-Saclay PNG Logo -->
+              <div class="logo-slot" data-logo="ens" title="Click to replace ENS Paris-Saclay logo (syncs header & footer)">
+                <img
+                  class="logo-ens-img"
+                  src="https://fr.wikipedia.org/wiki/Special:FilePath/LOGOS_ENS-PARIS-SACLAY_UPSAY_2.png"
+                  alt="ENS Paris-Saclay"
+                  crossorigin="anonymous"
+                  onerror="this.parentElement.classList.add('is-fallback')"
+                />
+                <svg class="logo-ens-fallback" viewBox="0 0 180 48" xmlns="http://www.w3.org/2000/svg" aria-label="ENS Paris-Saclay">
+                  <rect x="1" y="3" width="42" height="42" rx="7" fill="#62003C"/>
+                  <path d="M10 34 L10 18 L22 10 L34 18 L34 34" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+                  <line x1="16" y1="34" x2="16" y2="20" stroke="#7dd3fc" stroke-width="2.2"/>
+                  <line x1="22" y1="34" x2="22" y2="17" stroke="#ffffff" stroke-width="2.4"/>
+                  <line x1="28" y1="34" x2="28" y2="20" stroke="#7dd3fc" stroke-width="2.2"/>
+                  <line x1="8" y1="35" x2="36" y2="35" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                  <text x="51" y="22" font-family="Inter,sans-serif" font-size="16" font-weight="900" fill="#62003C" letter-spacing="0.02em">ENS</text>
+                  <text x="51" y="38" font-family="Inter,sans-serif" font-size="12.5" font-weight="800" fill="#00778B" letter-spacing="0.02em">PARIS-SACLAY</text>
+                </svg>
+              </div>
+
+              <div class="crest-sep"></div>
+
+              <!-- Synced Master M2 MVA Typographic Emblem -->
+              <div class="logo-slot" data-logo="mva" title="Click to replace Master M2 MVA logo (syncs header & footer)">
+                <div class="mva-badge">
+                  <div class="mva-left">
+                    <span class="mva-sup">MASTER M2</span>
+                    <span class="mva-main">MVA</span>
+                  </div>
+                  <div class="mva-vrule"></div>
+                  <div class="mva-right">
+                    <span>Mathématiques</span>
+                    <span>Vision · Apprentissage</span>
+                  </div>
+                </div>
+                <img class="logo-mva-custom" alt="Master M2 MVA" />
+              </div>
+
+              <div class="crest-sep"></div>
+              <div class="footer-inst-txt">Amine Meddeb — ENS Paris-Saclay · Master MVA</div>
+            </div>
+          </footer>
+
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Zoom, 4×A3 / 8×A4 Print Guides, Synchronized Logos, and Drag-and-Drop Figures -->
+  <script>
+    (function () {
+      const canvas = document.getElementById('poster-canvas');
+      const wrapper = document.getElementById('scaleWrapper');
+      const holder = document.getElementById('scaleHolder');
+      const zoomBtns = {
+        fit: document.getElementById('btn-fit'),
+        0.5: document.getElementById('btn-50'),
+        0.75: document.getElementById('btn-75'),
+        1: document.getElementById('btn-100')
+      };
+      let currentMode = 'fit';
+
+      /**
+       * Scales the exact 841mm x 594mm A1 canvas smoothly inside the viewport
+       * while synchronizing the outer holder box for accurate scrolling.
+       */
+      function applyZoom(mode) {
+        try {
+          currentMode = mode;
+          const baseW = canvas.offsetWidth || 3179;
+          const baseH = canvas.offsetHeight || 2245;
+          let scale = 1.0;
+
+          if (mode === 'fit') {
+            const availW = Math.max(320, window.innerWidth - 48);
+            const availH = Math.max(240, window.innerHeight - 96);
+            scale = Math.min(availW / baseW, availH / baseH, 1.0);
+          } else {
+            scale = Number(mode) || 1.0;
+          }
+
+          wrapper.style.transform = 'scale(' + scale + ')';
+          holder.style.width = Math.round(baseW * scale) + 'px';
+          holder.style.height = Math.round(baseH * scale) + 'px';
+
+          Object.keys(zoomBtns).forEach(function (k) {
+            if (zoomBtns[k]) {
+              zoomBtns[k].classList.toggle('active', String(k) === String(mode));
+            }
+          });
+        } catch (err) {
+          console.error('Zoom calculation error:', err);
+        }
+      }
+      window.setZoom = applyZoom;
+
+      /**
+       * Toggles the dashed red 4xA3 / 8xA4 cut and fold guide overlay.
+       */
+      window.toggleGuides = function () {
+        try {
+          const isOn = canvas.classList.toggle('show-guides');
+          const btn = document.getElementById('btn-guides');
+          if (btn) {
+            btn.classList.toggle('active-red', isOn);
+            btn.textContent = isOn
+              ? 'Hide Print Guides (4×A3 / 8×A4)'
+              : 'Show Print Guides (4×A3 / 8×A4)';
+          }
+        } catch (err) {
+          console.error('Guide toggle error:', err);
+        }
+      };
+
+      /**
+       * Initializes click-to-upload and drag-and-drop image handling for Fig. 1 and Fig. 2.
+       */
+      function initFigureSlots() {
+        document.querySelectorAll('.fig-slot').forEach(function (slot) {
+          const input = slot.querySelector('input[type="file"]');
+          const img = slot.querySelector('.fig-stage img');
+          const replaceBtn = slot.querySelector('[data-act="replace"]');
+          const clearBtn = slot.querySelector('[data-act="clear"]');
+
+          function loadImage(file) {
+            try {
+              if (!file || !file.type.startsWith('image/')) return;
+              const reader = new FileReader();
+              reader.onload = function (ev) {
+                img.src = ev.target.result;
+                slot.classList.add('has-img');
+              };
+              reader.readAsDataURL(file);
+            } catch (err) {
+              console.error('Figure load error:', err);
+            }
+          }
+
+          slot.addEventListener('click', function (e) {
+            if (!e.target.closest('.fig-cbtn')) input.click();
+          });
+          replaceBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            input.click();
+          });
+          clearBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            img.removeAttribute('src');
+            input.value = '';
+            slot.classList.remove('has-img');
+          });
+          input.addEventListener('change', function (e) {
+            if (e.target.files && e.target.files[0]) loadImage(e.target.files[0]);
+          });
+          slot.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            slot.classList.add('drag-over');
+          });
+          slot.addEventListener('dragleave', function () {
+            slot.classList.remove('drag-over');
+          });
+          slot.addEventListener('drop', function (e) {
+            e.preventDefault();
+            slot.classList.remove('drag-over');
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+              loadImage(e.dataTransfer.files[0]);
+            }
+          });
+        });
+      }
+
+      /**
+       * Synchronizes local PNG/SVG replacement of the ENS Paris-Saclay and Master M2 MVA logos
+       * across BOTH the top-right header crest pill and the bottom-right footer bar.
+       */
+      function initLogoSync() {
+        const uploaders = {
+          ens: document.getElementById('upload-logo-ens'),
+          mva: document.getElementById('upload-logo-mva')
+        };
+
+        document.querySelectorAll('.logo-slot').forEach(function (slot) {
+          const key = slot.getAttribute('data-logo');
+          slot.addEventListener('click', function () {
+            if (uploaders[key]) uploaders[key].click();
+          });
+        });
+
+        Object.keys(uploaders).forEach(function (key) {
+          const input = uploaders[key];
+          if (!input) return;
+          input.addEventListener('change', function (e) {
+            try {
+              const file = e.target.files && e.target.files[0];
+              if (!file || !file.type.startsWith('image/')) return;
+              const reader = new FileReader();
+              reader.onload = function (ev) {
+                document.querySelectorAll('.logo-slot[data-logo="' + key + '"]').forEach(function (slot) {
+                  if (key === 'ens') {
+                    const img = slot.querySelector('.logo-ens-img');
+                    if (img) {
+                      img.src = ev.target.result;
+                      slot.classList.remove('is-fallback');
+                    }
+                  } else if (key === 'mva') {
+                    const img = slot.querySelector('.logo-mva-custom');
+                    if (img) {
+                      img.src = ev.target.result;
+                      slot.classList.add('has-custom');
+                    }
+                  }
+                });
+              };
+              reader.readAsDataURL(file);
+            } catch (err) {
+              console.error('Logo upload error:', err);
+            }
+          });
+        });
+      }
+
+      window.addEventListener('resize', function () {
+        if (currentMode === 'fit') applyZoom('fit');
+      });
+      window.addEventListener('load', function () {
+        initFigureSlots();
+        initLogoSync();
+        applyZoom('fit');
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<svg viewBox="0 0 886 1960" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',Arial,sans-serif;">
+  <defs>
+    <marker id="m-deep" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#093D49"/></marker>
+    <marker id="m-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#0E5A6A"/></marker>
+    <marker id="m-loop" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0.8L10 5L0 9.2z" fill="#0E5A6A"/></marker>
+    <marker id="m-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#475569"/></marker>
+    <marker id="m-em" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#1B6B4F"/></marker>
+  </defs>
+
+  <!-- TOP LEGEND BAR -->
+  <rect x="8" y="4" width="784" height="34" rx="6" fill="#F4F7F9" stroke="#D4DDE5" stroke-width="1.4"/>
+  <circle cx="34" cy="21" r="8" fill="#0E5A6A"/>
+  <text x="50" y="26.5" font-size="15.5" font-weight="700" fill="#0F2430">Original PointACT (①–⑤)</text>
+  <rect x="330" y="10" width="22" height="22" rx="4" fill="#1B6B4F"/>
+  <text x="341" y="26" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">★</text>
+  <text x="362" y="26.5" font-size="15.5" font-weight="700" fill="#114835">Extensions (★M1 · ★M2 · ★M3)</text>
+
+  <!-- TOP INPUTS ROW -->
+  <rect x="8" y="48" width="124" height="92" rx="9" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.2"/>
+  <text x="70" y="69" text-anchor="middle" font-size="12" font-weight="700" fill="#64748B" font-family="Consolas,monospace" letter-spacing="0.08em">INPUT</text>
+  <line x1="28" y1="75" x2="112" y2="75" stroke="#E2E8F0" stroke-width="1.4"/>
+  <text x="70" y="103" text-anchor="middle" font-size="23" font-weight="700" fill="#0F2430">Text</text>
+  <text x="70" y="128" text-anchor="middle" font-size="13" font-weight="600" fill="#526270">Action Command</text>
+  <line x1="70" y1="140" x2="70" y2="164" stroke="#475569" stroke-width="3.2" marker-end="url(#m-slate)"/>
+
+  <rect x="140" y="48" width="128" height="92" rx="9" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.2"/>
+  <text x="204" y="69" text-anchor="middle" font-size="12" font-weight="700" fill="#64748B" font-family="Consolas,monospace" letter-spacing="0.08em">INPUT</text>
+  <line x1="160" y1="75" x2="248" y2="75" stroke="#E2E8F0" stroke-width="1.4"/>
+  <text x="204" y="103" text-anchor="middle" font-size="21" font-weight="700" fill="#0F2430">RGB Image</text>
+  <text x="204" y="128" text-anchor="middle" font-size="13" font-weight="600" fill="#526270">2D Observation</text>
+  <line x1="204" y1="140" x2="204" y2="164" stroke="#475569" stroke-width="3.2" marker-end="url(#m-slate)"/>
+
+  <!-- ① Frozen VLM Block -->
+  <rect x="8" y="168" width="260" height="106" rx="11" fill="#F1F5F8" stroke="#475569" stroke-width="2.8"/>
+  <circle cx="38" cy="202" r="15.5" fill="#0E5A6A"/>
+  <text x="38" y="208.5" text-anchor="middle" font-size="19" font-weight="700" fill="#FFFFFF" font-family="Consolas,monospace">1</text>
+  <text x="152" y="209" text-anchor="middle" font-size="25" font-weight="700" fill="#0F2430">Frozen VLM</text>
+  <text x="138" y="239" text-anchor="middle" font-size="16.5" font-weight="600" fill="#334155">Qwen2.5-VL-3B · 0∇</text>
+  <text x="138" y="262" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0E5A6A">2D RGB Intact ✓</text>
+
+  <!-- Input 2: Action Queries -->
+  <rect x="280" y="48" width="244" height="114" rx="11" fill="#FFFFFF" stroke="#64748B" stroke-width="2.4"/>
+  <text x="402" y="71" text-anchor="middle" font-size="12.5" font-weight="700" fill="#64748B" font-family="Consolas,monospace" letter-spacing="0.08em">INPUT</text>
+  <line x1="322" y1="79" x2="482" y2="79" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="402" y="114" text-anchor="middle" font-size="25" font-weight="700" fill="#0F2430">Action Queries</text>
+  <text x="402" y="145" text-anchor="middle" font-size="18.5" font-weight="600" fill="#526270">16 Queries + State</text>
+
+  <!-- Input 3: 3D Point Cloud -->
+  <rect x="536" y="48" width="256" height="114" rx="11" fill="#EDF5F7" stroke="#0E5A6A" stroke-width="2.6"/>
+  <text x="664" y="71" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0E5A6A" font-family="Consolas,monospace" letter-spacing="0.08em">INPUT</text>
+  <line x1="580" y1="79" x2="748" y2="79" stroke="#C5DCE2" stroke-width="1.5"/>
+  <text x="664" y="114" text-anchor="middle" font-size="25" font-weight="700" fill="#093D49">3D Point Cloud</text>
+  <text x="664" y="145" text-anchor="middle" font-size="18.5" font-weight="600" fill="#3B5368">4096 pts · 1 cm Voxel</text>
+
+  <!-- Vertical Slate Frozen VLM Guidance Rail -->
+  <line x1="41" y1="274" x2="41" y2="296" stroke="#475569" stroke-width="3.6"/>
+  <rect x="14" y="296" width="54" height="894" rx="10" fill="#EEF2F6" stroke="#64748B" stroke-width="2.4"/>
+  <text x="41" y="743" text-anchor="middle" font-size="23.5" font-weight="700" fill="#334155" transform="rotate(-90 41 743)" letter-spacing="0.06em">FROZEN VLM GUIDANCE (Z<tspan baseline-shift="sub" font-size="70%">vlm</tspan>)</text>
+
+  <!-- Entry Arrows -->
+  <path d="M402 162 L402 284 L262 284 L262 420" fill="none" stroke="#475569" stroke-width="3.4" marker-end="url(#m-slate)"/>
+  <line x1="664" y1="162" x2="664" y2="184" stroke="#0E5A6A" stroke-width="3.4" marker-end="url(#m-teal)"/>
+
+  <!-- ★M3 Point-Dropout -->
+  <rect x="462" y="188" width="330" height="84" rx="10" fill="#E9F4EF" stroke="#1B6B4F" stroke-width="3" stroke-dasharray="8,4"/>
+  <rect x="476" y="208" width="74" height="42" rx="6" fill="#1B6B4F"/>
+  <text x="513" y="236" text-anchor="middle" font-size="19.5" font-weight="700" fill="#FFFFFF" font-family="Consolas,monospace">★M3</text>
+  <text x="672" y="226" text-anchor="middle" font-size="24" font-weight="700" fill="#114835">Point-Dropout</text>
+  <text x="672" y="256" text-anchor="middle" font-size="16" font-weight="600" fill="#1B6B4F">Train-Only 3D Occlusion</text>
+
+  <line x1="664" y1="272" x2="664" y2="298" stroke="#0E5A6A" stroke-width="3.4" marker-end="url(#m-teal)"/>
+
+  <!-- MAIN 3D ACTION EXPERT CONTAINER ② -->
+  <rect x="80" y="302" width="712" height="1480" rx="13" fill="#FFFFFF" stroke="#0E5A6A" stroke-width="3"/>
+  <rect x="80" y="302" width="712" height="54" rx="11" fill="#0E5A6A"/>
+  <rect x="80" y="340" width="712" height="16" fill="#0E5A6A"/>
+  <circle cx="112" cy="329" r="17" fill="#FFFFFF"/>
+  <text x="112" y="336" text-anchor="middle" font-size="20.5" font-weight="700" fill="#093D49" font-family="Consolas,monospace">2</text>
+  <text x="454" y="338" text-anchor="middle" font-size="23" font-weight="700" fill="#FFFFFF" letter-spacing="0.02em">MULTI-SCALE 3D ACTION EXPERT (PTv3)</text>
+
+  <!-- Dual Vertical Stream Lanes -->
+  <rect x="92" y="368" width="332" height="1132" rx="10" fill="#F8FAFC" stroke="#DCE3EA" stroke-width="1.6"/>
+  <text x="258" y="395" text-anchor="middle" font-size="18.5" font-weight="700" fill="#334155" letter-spacing="0.05em">ACTION STREAM</text>
+
+  <rect x="436" y="368" width="344" height="1132" rx="10" fill="#F2F8F9" stroke="#C8DFE4" stroke-width="1.6"/>
+  <text x="608" y="395" text-anchor="middle" font-size="18.5" font-weight="700" fill="#0E5A6A" letter-spacing="0.05em">3D POINT STREAM</text>
+
+  <!-- Inner Dashed Stage Container -->
+  <rect x="100" y="408" width="672" height="914" rx="10" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="7,5"/>
+
+  <!-- Row 1: Broadcast Actions + Split into K 3D Windows -->
+  <rect x="110" y="422" width="306" height="74" rx="9" fill="#FFFFFF" stroke="#64748B" stroke-width="2.4"/>
+  <circle cx="136" cy="459" r="15" fill="#0E5A6A"/>
+  <text x="136" y="465.5" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF" font-family="Consolas,monospace">3</text>
+  <text x="280" y="466" text-anchor="middle" font-size="22.5" font-weight="700" fill="#0F2430">Broadcast Actions</text>
+
+  <rect x="446" y="422" width="316" height="74" rx="9" fill="#FFFFFF" stroke="#0E5A6A" stroke-width="2.4"/>
+  <circle cx="472" cy="459" r="15" fill="#0E5A6A"/>
+  <text x="472" y="465.5" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF" font-family="Consolas,monospace">3</text>
+  <text x="622" y="454" text-anchor="middle" font-size="21.5" font-weight="700" fill="#093D49">Split into K 3D Windows</text>
+  <text x="622" y="480" text-anchor="middle" font-size="14.5" font-weight="600" fill="#475569">W<tspan baseline-shift="sub" font-size="72%">1</tspan> … W<tspan baseline-shift="sub" font-size="72%">K</tspan> · serialized groups</text>
+
+  <!-- Fan-Out Arrows with explicit Copy Actions ×K label -->
+  <path d="M263 496 L263 532 M168 532 L652 532" fill="none" stroke="#64748B" stroke-width="2.8"/>
+  <line x1="168" y1="532" x2="168" y2="572" stroke="#64748B" stroke-width="2.8" marker-end="url(#m-slate)"/>
+  <line x1="330" y1="532" x2="330" y2="572" stroke="#64748B" stroke-width="2.8" marker-end="url(#m-slate)"/>
+  <line x1="490" y1="532" x2="490" y2="572" stroke="#64748B" stroke-width="2.8" marker-end="url(#m-slate)"/>
+  <line x1="652" y1="532" x2="652" y2="572" stroke="#64748B" stroke-width="2.8" marker-end="url(#m-slate)"/>
+  <rect x="176" y="502" width="174" height="24" rx="5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <text x="263" y="518.5" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">Copy actions ×K</text>
+
+  <path d="M604 496 L604 550 M224 550 L708 550" fill="none" stroke="#0E5A6A" stroke-width="2.8"/>
+  <line x1="224" y1="550" x2="224" y2="572" stroke="#0E5A6A" stroke-width="2.8" marker-end="url(#m-teal)"/>
+  <line x1="386" y1="550" x2="386" y2="572" stroke="#0E5A6A" stroke-width="2.8" marker-end="url(#m-teal)"/>
+  <line x1="546" y1="550" x2="546" y2="572" stroke="#0E5A6A" stroke-width="2.8" marker-end="url(#m-teal)"/>
+  <line x1="708" y1="550" x2="708" y2="572" stroke="#0E5A6A" stroke-width="2.8" marker-end="url(#m-teal)"/>
+
+  <!-- Row 2: ③ Window Self-Attention (ALL windows uniform) -->
+  <rect x="110" y="578" width="652" height="120" rx="11" fill="#EDF5F7" stroke="#0E5A6A" stroke-width="2.8"/>
+  <circle cx="140" cy="611" r="16" fill="#0E5A6A"/>
+  <text x="140" y="617.5" text-anchor="middle" font-size="19" font-weight="700" fill="#FFFFFF" font-family="Consolas,monospace">3</text>
+  <text x="448" y="619" text-anchor="middle" font-size="26.5" font-weight="700" fill="#093D49">Window Self-Attention (K Windows)</text>
+
+  <g transform="translate(126, 640)">
+    <rect x="0" y="0" width="144" height="44" rx="7" fill="#FFFFFF" stroke="#9EC4CE" stroke-width="1.8"/>
+    <text x="72" y="29" text-anchor="middle" font-size="19" font-weight="700" fill="#334155">Window 1</text>
+    <rect x="158" y="0" width="144" height="44" rx="7" fill="#FFFFFF" stroke="#9EC4CE" stroke-width="1.8"/>
+    <text x="230" y="29" text-anchor="middle" font-size="19" font-weight="700" fill="#334155">Window 2</text>
+    <rect x="316" y="0" width="146" height="44" rx="7" fill="#FFFFFF" stroke="#9EC4CE" stroke-width="1.8"/>
+    <text x="389" y="29" text-anchor="middle" font-size="19" font-weight="700" fill="#334155">Window 3</text>
+    <rect x="476" y="0" width="144" height="44" rx="7" fill="#FFFFFF" stroke="#9EC4CE" stroke-width="1.8"/>
+    <text x="548" y="29" text-anchor="middle" font-size="19" font-weight="700" fill="#334155">Window K</text>
+  </g>
+
+  <!-- Split Arrows -->
+  <line x1="263" y1="698" x2="263" y2="754" stroke="#475569" stroke-width="3.4" marker-end="url(#m-slate)"/>
+  <rect x="278" y="711" width="114" height="28" rx="5" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.4"/>
+  <text x="335" y="730.5" text-anchor="middle" font-size="15.5" font-weight="700" fill="#334155">K copies</text>
+
+  <line x1="604" y1="698" x2="604" y2="1044" stroke="#0E5A6A" stroke-width="3.4" marker-end="url(#m-teal)"/>
+  <rect x="460" y="790" width="288" height="64" rx="9" fill="#FFFFFF" stroke="#0E5A6A" stroke-width="2.2"/>
+  <text x="604" y="830" text-anchor="middle" font-size="22" font-weight="700" fill="#093D49">Reassemble 3D Points</text>
+
+  <!-- Row 3 Left: ★M1 Window LangPool -->
+  <line x1="68" y1="814" x2="106" y2="814" stroke="#1B6B4F" stroke-width="3.4" marker-end="url(#m-em)"/>
+  <rect x="42" y="777" width="70" height="26" rx="5" fill="#E9F4EF" stroke="#1B6B4F" stroke-width="1.8"/>
+  <text x="77" y="795" text-anchor="middle" font-size="13.5" font-weight="700" fill="#114835" font-family="Consolas,monospace">★q<tspan baseline-shift="sub" font-size="72%">vlm</tspan></text>
+
+  <rect x="110" y="758" width="306" height="114" rx="10" fill="#E9F4EF" stroke="#1B6B4F" stroke-width="3.2"/>
+  <rect x="122" y="772" width="70" height="32" rx="6" fill="#1B6B4F"/>
+  <text x="157" y="794.5" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF" font-family="Consolas,monospace">★M1</text>
+  <text x="303" y="796" text-anchor="middle" font-size="22" font-weight="700" fill="#114835">Window LangPool</text>
+  <rect x="132" y="816" width="262" height="42" rx="6" fill="#FFFFFF" stroke="#A9D4C1" stroke-width="1.6"/>
+  <text x="263" y="844" text-anchor="middle" font-size="19.5" font-weight="700" fill="#114835" font-family="Consolas,monospace">Ẑ<tspan baseline-shift="sub" font-size="72%">a</tspan> = Σ α<tspan baseline-shift="sub" font-size="72%">k</tspan> X̂<tspan baseline-shift="sub" font-size="72%">k,a</tspan></text>
+
+  <line x1="263" y1="872" x2="263" y2="910" stroke="#475569" stroke-width="3.4" marker-end="url(#m-slate)"/>
+
+  <!-- Row 4 Left: ④ VLM Action Guidance -->
+  <line x1="68" y1="970" x2="106" y2="970" stroke="#475569" stroke-width="3.4" marker-end="url(#m-slate)"/>
+  <rect x="52" y="934" width="52" height="25" rx="5" fill="#F1F5F9" stroke="#64748B" stroke-width="1.6"/>
+  <text x="78" y="951.5" text-anchor="middle" font-size="14" font-weight="700" fill="#334155" font-family="Consolas,monospace">K,V</text>
+
+  <rect x="110" y="914" width="306" height="112" rx="10" fill="#FFFFFF" stroke="#64748B" stroke-width="2.6"/>
+  <circle cx="136" cy="948" r="15" fill="#0E5A6A"/>
+  <text x="136" y="954.5" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF" font-family="Consolas,monospace">4</text>
+  <text x="284" y="956" text-anchor="middle" font-size="22.5" font-weight="700" fill="#0F2430">VLM Action Guidance</text>
+  <rect x="128" y="974" width="270" height="38" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="263" y="999" text-anchor="middle" font-size="16.5" font-weight="700" fill="#334155" font-family="Consolas,monospace">Q = Actions · K,V = VLM</text>
+
+  <!-- Emerald Arrow to ★M2 routed cleanly below ④ -->
+  <line x1="68" y1="1116" x2="442" y2="1116" stroke="#1B6B4F" stroke-width="3.4" marker-end="url(#m-em)"/>
+  <rect x="86" y="1080" width="144" height="27" rx="5" fill="#E9F4EF" stroke="#1B6B4F" stroke-width="1.8"/>
+  <text x="158" y="1099" text-anchor="middle" font-size="15" font-weight="700" fill="#114835" font-family="Consolas,monospace">★ K,V = VLM</text>
+
+  <!-- Action Stream vertical line down to Action FFN (white bridge over green arrow) -->
+  <line x1="263" y1="1026" x2="263" y2="1214" stroke="#F8FAFC" stroke-width="11"/>
+  <line x1="263" y1="1026" x2="263" y2="1214" stroke="#475569" stroke-width="3.4" marker-end="url(#m-slate)"/>
+
+  <!-- Row 4 Right: ★M2 Gated 3D Grounding -->
+  <rect x="446" y="1048" width="316" height="132" rx="10" fill="#E9F4EF" stroke="#1B6B4F" stroke-width="3.2"/>
+  <rect x="458" y="1062" width="70" height="32" rx="6" fill="#1B6B4F"/>
+  <text x="493" y="1084.5" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF" font-family="Consolas,monospace">★M2</text>
+  <text x="644" y="1086" text-anchor="middle" font-size="21" font-weight="700" fill="#114835">Gated 3D Grounding</text>
+  <rect x="464" y="1106" width="280" height="36" rx="6" fill="#FFFFFF" stroke="#A9D4C1" stroke-width="1.6"/>
+  <text x="604" y="1130" text-anchor="middle" font-size="16" font-weight="700" fill="#114835" font-family="Consolas,monospace">Q = 3D Pts · K,V = VLM</text>
+  <text x="604" y="1168" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1B6B4F">Deep Stages (S3–S4 · 14 gates)</text>
+
+  <line x1="604" y1="1180" x2="604" y2="1214" stroke="#0E5A6A" stroke-width="3.4" marker-end="url(#m-teal)"/>
+
+  <!-- Row 5: EXPLICIT DUAL-STREAM FEED-FORWARD NETWORKS (FFN) ④ -->
+  <rect x="110" y="1218" width="306" height="84" rx="9" fill="#FFFFFF" stroke="#64748B" stroke-width="2.4"/>
+  <circle cx="136" cy="1250" r="14.5" fill="#0E5A6A"/>
+  <text x="136" y="1256" text-anchor="middle" font-size="17.5" font-weight="700" fill="#FFFFFF" font-family="Consolas,monospace">4</text>
+  <text x="278" y="1255" text-anchor="middle" font-size="21.5" font-weight="700" fill="#0F2430">Feed-Forward (FFN)</text>
+  <text x="263" y="1286" text-anchor="middle" font-size="15" font-weight="600" fill="#475569">Dedicated Action Stream MLP</text>
+
+  <rect x="446" y="1218" width="316" height="84" rx="9" fill="#FFFFFF" stroke="#0E5A6A" stroke-width="2.4"/>
+  <circle cx="472" cy="1250" r="14.5" fill="#0E5A6A"/>
+  <text x="472" y="1256" text-anchor="middle" font-size="17.5" font-weight="700" fill="#FFFFFF" font-family="Consolas,monospace">4</text>
+  <text x="620" y="1255" text-anchor="middle" font-size="21.5" font-weight="700" fill="#093D49">Feed-Forward (FFN)</text>
+  <text x="604" y="1286" text-anchor="middle" font-size="15" font-weight="600" fill="#3B5368">Dedicated 3D Point Stream MLP</text>
+
+  <line x1="263" y1="1302" x2="263" y2="1344" stroke="#475569" stroke-width="3.4" marker-end="url(#m-slate)"/>
+  <line x1="604" y1="1302" x2="604" y2="1344" stroke="#0E5A6A" stroke-width="3.4" marker-end="url(#m-teal)"/>
+
+  <!-- Row 6: DETAILED INTER-STAGE TRANSITION -->
+  <rect x="100" y="1348" width="672" height="134" rx="10" fill="#F1F5F8" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <text x="436" y="1374" text-anchor="middle" font-size="15.5" font-weight="700" fill="#334155" letter-spacing="0.05em">INTER-STAGE TRANSITION (STAGE l → l+1)</text>
+
+  <rect x="112" y="1386" width="302" height="84" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+  <text x="263" y="1417" text-anchor="middle" font-size="20.5" font-weight="700" fill="#0F2430">Linear Scale Projection</text>
+  <text x="263" y="1442" text-anchor="middle" font-size="14.5" font-weight="600" fill="#475569">Aligns action dim D<tspan baseline-shift="sub" font-size="72%">l</tspan> → D<tspan baseline-shift="sub" font-size="72%">l+1</tspan></text>
+  <text x="263" y="1461" text-anchor="middle" font-size="13.5" font-weight="600" fill="#64748B">Keeps (H+1 = 17) action tokens</text>
+
+  <rect x="446" y="1386" width="314" height="84" rx="8" fill="#EDF5F7" stroke="#0E5A6A" stroke-width="2"/>
+  <text x="603" y="1417" text-anchor="middle" font-size="20.5" font-weight="700" fill="#093D49">3D Grid Downsampling</text>
+  <text x="603" y="1442" text-anchor="middle" font-size="14.5" font-weight="600" fill="#3B5368">Voxel grid pooling (stride 2)</text>
+  <text x="603" y="1461" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0E5A6A">↓ Fewer 3D points · ↑ Wider dim D</text>
+
+  <!-- RIGHT-OUTSIDE LOOP ARROW -->
+  <path d="M772 1428 L846 1428 L846 459 L768 459" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linejoin="round"/>
+  <path d="M772 1428 L846 1428 L846 459 L768 459" fill="none" stroke="#0E5A6A" stroke-width="5.2" stroke-dasharray="13,6" stroke-linejoin="round" marker-end="url(#m-loop)"/>
+  <rect x="820" y="796" width="52" height="296" rx="9" fill="#0E5A6A" stroke="#FFFFFF" stroke-width="2.5"/>
+  <text x="846" y="944" text-anchor="middle" font-size="20.5" font-weight="700" fill="#FFFFFF" transform="rotate(-90 846 944)" letter-spacing="0.04em">↻ NEXT STAGE (×5)</text>
+
+  <!-- 5-Stage Pyramid Strip WITH EXACT PAPER DIMENSIONS + STAGE JUSTIFICATION -->
+  <rect x="92" y="1512" width="688" height="258" rx="10" fill="#F8FAFC" stroke="#C5DCE2" stroke-width="2"/>
+  <circle cx="122" cy="1540" r="14.5" fill="#0E5A6A"/>
+  <text x="122" y="1546.5" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF" font-family="Consolas,monospace">2</text>
+  <text x="148" y="1548" font-size="21" font-weight="700" fill="#093D49">5-Stage Pyramid (Layers &amp; Feature Dim D)</text>
+
+  <g transform="translate(104, 1564)">
+    <rect x="0" y="0" width="120" height="110" rx="8" fill="#FFFFFF" stroke="#9EC4CE" stroke-width="2"/>
+    <text x="60" y="28" text-anchor="middle" font-size="20" font-weight="700" fill="#0F2430">Stage 0</text>
+    <text x="60" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#0E5A6A" font-family="Consolas,monospace">D = 64</text>
+    <text x="60" y="71" text-anchor="middle" font-size="12.5" font-weight="600" fill="#64748B">3 layers</text>
+    <line x1="18" y1="81" x2="102" y2="81" stroke="#E2E8F0" stroke-width="1.2"/>
+    <text x="60" y="101" text-anchor="middle" font-size="15" font-weight="700" fill="#1B6B4F">★M1</text>
+    <line x1="122" y1="55" x2="132" y2="55" stroke="#093D49" stroke-width="2.6" marker-end="url(#m-deep)"/>
+
+    <g transform="translate(136,0)">
+      <rect x="0" y="0" width="120" height="110" rx="8" fill="#FFFFFF" stroke="#9EC4CE" stroke-width="2"/>
+      <text x="60" y="28" text-anchor="middle" font-size="20" font-weight="700" fill="#0F2430">Stage 1</text>
+      <text x="60" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#0E5A6A" font-family="Consolas,monospace">D = 128</text>
+      <text x="60" y="71" text-anchor="middle" font-size="12.5" font-weight="600" fill="#64748B">3 layers</text>
+      <line x1="18" y1="81" x2="102" y2="81" stroke="#E2E8F0" stroke-width="1.2"/>
+      <text x="60" y="101" text-anchor="middle" font-size="15" font-weight="700" fill="#1B6B4F">★M1</text>
+      <line x1="122" y1="55" x2="132" y2="55" stroke="#093D49" stroke-width="2.6" marker-end="url(#m-deep)"/>
+    </g>
+
+    <g transform="translate(272,0)">
+      <rect x="0" y="0" width="120" height="110" rx="8" fill="#FFFFFF" stroke="#9EC4CE" stroke-width="2"/>
+      <text x="60" y="28" text-anchor="middle" font-size="20" font-weight="700" fill="#0F2430">Stage 2</text>
+      <text x="60" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#0E5A6A" font-family="Consolas,monospace">D = 256</text>
+      <text x="60" y="71" text-anchor="middle" font-size="12.5" font-weight="600" fill="#64748B">3 layers</text>
+      <line x1="18" y1="81" x2="102" y2="81" stroke="#E2E8F0" stroke-width="1.2"/>
+      <text x="60" y="101" text-anchor="middle" font-size="15" font-weight="700" fill="#1B6B4F">★M1</text>
+      <line x1="122" y1="55" x2="132" y2="55" stroke="#093D49" stroke-width="2.6" marker-end="url(#m-deep)"/>
+    </g>
+
+    <g transform="translate(408,0)">
+      <rect x="0" y="0" width="120" height="110" rx="8" fill="#E9F4EF" stroke="#1B6B4F" stroke-width="2.4"/>
+      <text x="60" y="28" text-anchor="middle" font-size="20" font-weight="700" fill="#114835">Stage 3</text>
+      <text x="60" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#0E5A6A" font-family="Consolas,monospace">D = 512</text>
+      <text x="60" y="71" text-anchor="middle" font-size="12.5" font-weight="600" fill="#475569">12 layers</text>
+      <line x1="18" y1="81" x2="102" y2="81" stroke="#B7DACB" stroke-width="1.2"/>
+      <text x="60" y="101" text-anchor="middle" font-size="14" font-weight="700" fill="#1B6B4F">★M1+★M2</text>
+      <line x1="122" y1="55" x2="132" y2="55" stroke="#093D49" stroke-width="2.6" marker-end="url(#m-deep)"/>
+    </g>
+
+    <g transform="translate(544,0)">
+      <rect x="0" y="0" width="120" height="110" rx="8" fill="#E9F4EF" stroke="#114835" stroke-width="2.4"/>
+      <text x="60" y="28" text-anchor="middle" font-size="20" font-weight="700" fill="#114835">Stage 4</text>
+      <text x="60" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#0E5A6A" font-family="Consolas,monospace">D = 768</text>
+      <text x="60" y="71" text-anchor="middle" font-size="12.5" font-weight="600" fill="#475569">3 layers</text>
+      <line x1="18" y1="81" x2="102" y2="81" stroke="#B7DACB" stroke-width="1.2"/>
+      <text x="60" y="101" text-anchor="middle" font-size="15" font-weight="700" fill="#1B6B4F">★M2</text>
+    </g>
+  </g>
+
+  <!-- Compact Stage Justification Box under Pyramid -->
+  <rect x="104" y="1684" width="664" height="76" rx="7" fill="#F2F8F5" stroke="#B7DACB" stroke-width="1.4"/>
+  <text x="116" y="1705" font-size="12" font-weight="700" fill="#114835" font-family="Consolas,monospace">★M1 (S0–S3): <tspan font-weight="400" fill="#1E293B">inactive at S4 (~16 pts ≪ P</tspan><tspan baseline-shift="sub" font-size="72%" font-weight="400" fill="#1E293B">max</tspan><tspan font-weight="400" fill="#1E293B">=1024 ⇒ single window K=1, α</tspan><tspan baseline-shift="sub" font-size="72%" font-weight="400" fill="#1E293B">1</tspan><tspan font-weight="400" fill="#1E293B">=1 trivial).</tspan></text>
+  <text x="116" y="1727" font-size="11.6" font-weight="700" fill="#114835" font-family="Consolas,monospace">★M2 (S3–S4, 14 gates = 12 S3 + 2 S4): <tspan font-weight="400" fill="#1E293B">S0–S2 are low-level geometry (1–4 cm);</tspan></text>
+  <text x="116" y="1747" font-size="11.6" font-weight="400" fill="#1E293B" font-family="Consolas,monospace">S3–S4 (~64→16 pts, 8–16 cm) form object-level super-points; point stream stops before S4-B2.</text>
+
+  <!-- Arrow down to Action Head EXPLICITLY carrying Action Tokens Only -->
+  <line x1="274" y1="1782" x2="274" y2="1826" stroke="#0E5A6A" stroke-width="4" marker-end="url(#m-teal)"/>
+  <rect x="292" y="1790" width="234" height="28" rx="6" fill="#EDF5F7" stroke="#0E5A6A" stroke-width="1.6"/>
+  <text x="409" y="1809.5" text-anchor="middle" font-size="15" font-weight="700" fill="#093D49">Action Tokens Only (D = 768)</text>
+
+  <!-- BOTTOM OUTPUT ⑤: EXPLICIT ACTION TOKEN EXTRACTION + MLP DECODER -->
+  <rect x="80" y="1832" width="712" height="122" rx="12" fill="#F1F5F8" stroke="#0E5A6A" stroke-width="2.8"/>
+  <circle cx="114" cy="1893" r="18" fill="#0E5A6A"/>
+  <text x="114" y="1900" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF" font-family="Consolas,monospace">5</text>
+  <text x="296" y="1871" text-anchor="middle" font-size="24" font-weight="700" fill="#0F2430">Action Prediction Head</text>
+  <text x="296" y="1901" text-anchor="middle" font-size="16" font-weight="700" fill="#0E5A6A">Extracts final Action Tokens only</text>
+  <text x="296" y="1926" text-anchor="middle" font-size="15" font-weight="600" fill="#475569">MLP Decoder (L2 loss · Eq. 6)</text>
+  <line x1="464" y1="1893" x2="504" y2="1893" stroke="#0E5A6A" stroke-width="4" marker-end="url(#m-teal)"/>
+  <rect x="512" y="1851" width="262" height="84" rx="10" fill="#0E5A6A" stroke="#093D49" stroke-width="2.2"/>
+  <text x="643" y="1888" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF">Robot Action Chunk</text>
+  <text x="643" y="1918" text-anchor="middle" font-size="16.5" font-weight="600" fill="#D5E7EB" font-family="Consolas,monospace">H=16 · k=8 Steps</text>
+</svg>

@@ -1,0 +1,11 @@
+﻿.agents/
+*.aux
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+!*.png
+!*.jpg

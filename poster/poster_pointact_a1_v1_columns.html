@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PointACT for 3D Robotic Manipulation — A1 Landscape Poster</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS — VISUAL HIERARCHY:
+          SOBER SLATE (LEFT) | VIBRANT ELECTRIC INDIGO-BLUE (CENTER HERO) | EMERALD (RIGHT)
+       ========================================================================= */
+    :root {
+      --desk: #e2e8f0;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --b-light: #e2e8f0;
+      --b-mid: #cbd5e1;
+
+      --ink-9: #0f172a;
+      --ink-8: #1e293b;
+      --ink-7: #334155;
+      --ink-5: #475569;
+
+      /* Sober Slate-Steel for Original Paper (Left Column) */
+      --sober: #334155;
+      --sober-d: #1e293b;
+      --sober-m: #475569;
+      --sober-s: #f1f5f9;
+      --sober-b: #cbd5e1;
+
+      /* Vibrant Electric Royal Blue / Indigo Hero for Center Architecture */
+      --hero: #2563eb;
+      --hero-indigo: #4f46e5;
+      --hero-d: #1d4ed8;
+      --hero-s: #eff6ff;
+      --hero-b: #93c5fd;
+
+      /* Muted Rose & Warm Amber for Problem / Limitations / Phase 1 */
+      --rose: #9f1239;
+      --rose-s: #fff1f2;
+      --rose-b: #fecdd3;
+
+      --amber: #d97706;
+      --amber-d: #b45309;
+      --amber-s: #fffbeb;
+      --amber-b: #fde68a;
+
+      /* Clean Emerald & Magenta for Our Extensions (Right Column) */
+      --emerald: #059669;
+      --emerald-d: #065f46;
+      --emerald-dd: #064e3b;
+      --emerald-s: #ecfdf5;
+      --emerald-hl: #d1fae5;
+      --emerald-b: #a7f3d0;
+
+      --magenta: #db2777;
+      --magenta-d: #be185d;
+      --magenta-s: #fdf2f8;
+      --magenta-b: #fbcfe8;
+
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--sans);
+      background: var(--desk);
+      color: var(--ink-7);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* =========================================================================
+       2. INTERACTIVE SCREEN TOOLBAR (Hidden in Print)
+       ========================================================================= */
+    .toolbar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 16px;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      color: #f8fafc;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
+      font-size: 12px;
+      white-space: nowrap;
+      max-width: 96vw;
+      overflow-x: auto;
+    }
+    .tb-badge {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 11px;
+      color: #93c5fd;
+      padding-right: 10px;
+      border-right: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .tb-grp {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding-right: 10px;
+      border-right: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .tb-grp:last-child { border-right: none; padding-right: 0; }
+    .tb-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .tb-btn:hover { background: rgba(255, 255, 255, 0.18); }
+    .tb-btn.active { background: var(--hero); border-color: #60a5fa; }
+    .tb-btn.active-red { background: #dc2626; border-color: #fca5a5; }
+    .tb-btn.primary { background: var(--emerald); border-color: #34d399; }
+
+    /* =========================================================================
+       3. VIEWPORT STAGE & EXACT A1 LANDSCAPE CANVAS (841mm × 594mm)
+       ========================================================================= */
+    .stage {
+      width: 100%;
+      min-height: 100vh;
+      padding: 60px 22px 26px 22px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: auto;
+    }
+    .poster-holder { position: relative; flex-shrink: 0; }
+    .poster-wrapper { transform-origin: top left; transition: transform 0.14s ease-out; }
+
+    #poster-canvas {
+      position: relative;
+      width: 841mm;
+      height: 594mm;
+      padding: 8mm;
+      background: var(--bg);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 4.4mm;
+    }
+
+    /* Print Cut / Fold Guides Overlay */
+    .guide-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 600;
+    }
+    #poster-canvas.show-guides .guide-overlay { display: block; }
+    .guide-v-main { position: absolute; top: 0; bottom: 0; left: 420.5mm; border-left: 2.2pt dashed #dc2626; }
+    .guide-h-main { position: absolute; left: 0; right: 0; top: 297mm; border-top: 2.2pt dashed #dc2626; }
+    .guide-v-sub { position: absolute; top: 0; bottom: 0; border-left: 1.3pt dashed rgba(220, 38, 38, 0.42); }
+    .guide-v-sub.s1 { left: 210.25mm; }
+    .guide-v-sub.s3 { left: 630.75mm; }
+    .guide-tag {
+      position: absolute;
+      font-family: var(--mono);
+      font-size: 11pt;
+      font-weight: 700;
+      padding: 1.2mm 3.2mm;
+      border-radius: 1.4mm;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.4pt solid #dc2626;
+      color: #b91c1c;
+    }
+    .gt-tl { top: 4mm; left: 4mm; }
+    .gt-tr { top: 4mm; right: 4mm; }
+    .gt-bl { bottom: 4mm; left: 4mm; }
+    .gt-br { bottom: 4mm; right: 4mm; }
+
+    /* =========================================================================
+       4. COMPACT WIDE HEADER BAND (40mm) — SINGLE-LINE CENTERED TITLE + LOGOS
+       ========================================================================= */
+    .poster-header {
+      height: 40mm;
+      flex-shrink: 0;
+      background: var(--card);
+      border: 1.2px solid var(--b-mid);
+      border-top: 4.5pt solid var(--hero);
+      border-radius: 2.6mm;
+      padding: 2.2mm 5mm;
+      display: grid;
+      grid-template-columns: 74mm 1fr 74mm;
+      gap: 4mm;
+      align-items: center;
+    }
+    .hdr-logo-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2mm;
+    }
+    .logo-ens-hdr { height: 23.5mm; max-width: 72mm; width: auto; object-fit: contain; display: block; }
+    .logo-mva-hdr { height: 14mm; max-width: 72mm; width: auto; object-fit: contain; display: block; }
+    .hdr-course-pill {
+      font-family: var(--mono);
+      font-size: 9.8pt;
+      font-weight: 800;
+      color: var(--sober-d);
+      background: var(--sober-s);
+      border: 1px solid var(--sober-b);
+      padding: 0.5mm 2.8mm;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hdr-center {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.3mm;
+      min-width: 0;
+    }
+    .p-title {
+      font-size: 33pt;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.028em;
+      color: var(--ink-9);
+      white-space: nowrap;
+    }
+    .p-title-accent { color: var(--hero); }
+    .p-sub { font-size: 13pt; font-weight: 500; color: var(--ink-7); line-height: 1.15; }
+    .p-author { font-size: 14.5pt; font-weight: 800; color: var(--ink-9); line-height: 1.12; }
+
+    /* =========================================================================
+       5. MAIN 3-COLUMN BODY — SOBER LEFT (30.2%) | HERO CENTER (30.2%) | EMERALD RIGHT (39.6%)
+       ========================================================================= */
+    .poster-body {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 30.2fr 30.2fr 39.6fr;
+      gap: 5.5mm;
+    }
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 3.8mm;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Section Bars — Center Hero is Vibrant Electric Blue-Indigo, Left is Sober Slate, Right is Emerald */
+    .sec-bar {
+      height: 13.5mm;
+      flex-shrink: 0;
+      border-radius: 2.2mm;
+      padding: 0 3.8mm;
+      display: flex;
+      align-items: center;
+      gap: 2.8mm;
+      color: #ffffff;
+    }
+    .sec-bar.sober { background: var(--sober); }
+    .sec-bar.hero {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.32);
+    }
+    .sec-bar.emerald { background: var(--emerald-d); }
+
+    .sec-num {
+      font-family: var(--mono);
+      font-size: 17.5pt;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 0.6mm 2.3mm;
+      border-radius: 1.4mm;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .sec-title {
+      font-size: 17pt;
+      font-weight: 900;
+      letter-spacing: 0.015em;
+      text-transform: uppercase;
+      line-height: 1.05;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Editorial Cards */
+    .card {
+      background: var(--card);
+      border: 1.2px solid var(--b-mid);
+      border-radius: 2.4mm;
+      padding: 2.8mm 3.8mm;
+      display: flex;
+      flex-direction: column;
+      gap: 2mm;
+      flex: 0 0 auto;
+    }
+    .card.grow { flex: 1; min-height: 0; }
+    .card.sober-rose { border-left: 4.5pt solid var(--rose); }
+    .card.sober { border-left: 4.5pt solid var(--sober); }
+    .card.sober-lim { background: #f8fafc; border-color: var(--b-mid); border-left: 4.5pt solid var(--amber); }
+    .card.amber { background: var(--amber-s); border-color: var(--amber-b); border-left: 5pt solid var(--amber); }
+    .card.emerald { border-left: 5pt solid var(--emerald); }
+
+    .c-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2mm;
+      border-bottom: 1.1px solid var(--b-light);
+      padding-bottom: 1.2mm;
+      flex-shrink: 0;
+    }
+    .card.amber .c-head { border-bottom-color: var(--amber-b); }
+
+    .c-title {
+      font-size: 18pt;
+      font-weight: 900;
+      color: var(--ink-9);
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+    }
+    .c-title.lg { font-size: 20.5pt; }
+    .c-title.rose { color: var(--rose); }
+    .c-title.sober { color: var(--sober-d); }
+    .c-title.amber { color: var(--amber-d); }
+    .c-title.emerald { color: var(--emerald-d); }
+
+    .c-pill {
+      font-family: var(--mono);
+      font-size: 9.6pt;
+      font-weight: 700;
+      color: var(--sober-d);
+      background: var(--sober-s);
+      border: 1px solid var(--sober-b);
+      padding: 0.45mm 2.1mm;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .c-pill.emerald { color: var(--emerald-dd); background: var(--emerald-hl); border-color: var(--emerald); }
+    .c-pill.magenta { color: var(--magenta-d); background: #fce7f3; border-color: var(--magenta-b); }
+    .c-pill.amber { color: var(--amber-d); background: #fef3c7; border-color: var(--amber-b); }
+
+    .mod-tag {
+      font-family: var(--mono);
+      font-size: 13.5pt;
+      font-weight: 900;
+      padding: 0.8mm 2.8mm;
+      border-radius: 1.6mm;
+      white-space: nowrap;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .mod-tag.em { background: var(--emerald); color: #ffffff; }
+    .mod-tag.mag { background: var(--magenta); color: #ffffff; }
+    .mod-tag.amb { background: var(--amber); color: #ffffff; }
+
+    code {
+      font-family: var(--mono);
+      font-size: 9.8pt;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--ink-9);
+      padding: 0.1mm 1.1mm;
+      border-radius: 0.9mm;
+    }
+
+    /* =========================================================================
+       6. COLUMN 1 (SOBER LEFT) — PROBLEM, AIRY PAPER-QUOTED METHOD ①–⑤, LIMITATIONS, TABLE I
+       ========================================================================= */
+    .prob-list { display: flex; flex-direction: column; gap: 2mm; }
+    .prob-tile {
+      background: #fff8f8;
+      border: 1px solid #fecdd3;
+      border-radius: 1.8mm;
+      padding: 1.9mm 2.8mm;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45mm;
+    }
+    .prob-head { font-size: 15.2pt; font-weight: 900; color: var(--rose); line-height: 1.1; }
+    .prob-line { font-size: 11.8pt; font-weight: 500; color: var(--ink-8); line-height: 1.24; }
+    .prob-line strong { color: var(--ink-9); font-weight: 800; }
+
+    /* Airy, Well-Spaced Paper-Quoted Method Blocks ①–⑤ (Zero Top/Bottom Dead Space!) */
+    .method-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3.2mm;
+      flex: 1;
+      justify-content: space-between;
+    }
+    .m-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 3.2mm;
+      padding: 2.6mm 3mm;
+      background: #f8fafc;
+      border: 1.1px solid var(--b-mid);
+      border-radius: 2mm;
+    }
+    .m-badge {
+      width: 10.4mm;
+      height: 10.4mm;
+      border-radius: 50%;
+      background: var(--hero);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 17.5pt;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 0.2mm;
+    }
+    .m-body { display: flex; flex-direction: column; gap: 0.7mm; min-width: 0; flex: 1; }
+    .m-title-row { display: flex; align-items: center; justify-content: space-between; gap: 1.5mm; }
+    .m-title { font-size: 16.2pt; font-weight: 900; color: var(--ink-9); line-height: 1.1; letter-spacing: -0.015em; }
+    .m-mech {
+      font-family: var(--mono);
+      font-size: 9.4pt;
+      font-weight: 800;
+      color: var(--sober-d);
+      background: #e2e8f0;
+      padding: 0.35mm 1.6mm;
+      border-radius: 1mm;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .m-desc { font-size: 12.4pt; font-weight: 500; color: var(--ink-7); line-height: 1.29; }
+    .m-desc strong { color: var(--ink-9); font-weight: 800; }
+    .m-desc em { color: var(--sober-d); font-style: italic; font-weight: 600; }
+
+    /* Inline Figure directly attached underneath Point ② */
+    .inline-fig-wrap {
+      margin-top: 1.4mm;
+      background: #ffffff;
+      border: 1.1px solid var(--b-mid);
+      border-radius: 1.8mm;
+      padding: 1.4mm 2mm;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9mm;
+    }
+    .inline-fig-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2mm;
+      border-bottom: 1px solid var(--b-light);
+      padding-bottom: 0.8mm;
+    }
+    .inline-fig-title { font-size: 13.8pt; font-weight: 900; color: var(--ink-9); line-height: 1.08; }
+    .inline-fig-imgbox { display: flex; align-items: center; justify-content: center; }
+    .inline-fig-imgbox img { width: 100%; height: auto; object-fit: contain; display: block; }
+
+    .lim-list { display: flex; flex-direction: column; gap: 1.1mm; }
+    .lim-row { font-size: 11.2pt; line-height: 1.24; color: var(--ink-8); }
+    .lim-row strong { color: #92400e; font-weight: 800; }
+
+    /* Clean Booktabs Tables */
+    table.bt { width: 100%; border-collapse: collapse; font-size: 11.6pt; }
+    table.bt.results-tbl { font-size: 12pt; }
+    table.bt thead th {
+      text-align: left;
+      font-weight: 800;
+      color: var(--ink-9);
+      padding: 1.25mm 1.2mm;
+      border-top: 1.8pt solid var(--ink-9);
+      border-bottom: 1.1pt solid var(--ink-9);
+      white-space: nowrap;
+    }
+    table.bt tbody td {
+      padding: 1.3mm 1.2mm;
+      border-bottom: 0.6pt solid var(--b-light);
+      color: var(--ink-8);
+      font-weight: 500;
+      line-height: 1.12;
+      white-space: nowrap;
+    }
+    table.bt tbody tr:last-child td { border-bottom: 1.8pt solid var(--ink-9); }
+    table.bt tbody tr.hl-sober td { background: var(--sober-s); color: var(--ink-9); font-weight: 800; }
+    table.bt tbody tr.hl-amber td { background: var(--amber-s); color: #92400e; font-weight: 700; }
+    table.bt tbody tr.hl-emerald td {
+      background: var(--emerald-hl);
+      color: var(--emerald-dd);
+      font-weight: 900;
+      border-top: 1.3pt solid var(--emerald);
+      border-bottom: 1.8pt solid var(--emerald-dd);
+    }
+    .num { text-align: right; font-family: var(--mono); font-weight: 700; }
+    .ctr { text-align: center; font-family: var(--mono); font-weight: 700; }
+
+    .ablation-pill {
+      background: var(--sober-s);
+      border: 1px solid var(--sober-b);
+      border-radius: 1.4mm;
+      padding: 1.1mm 2.2mm;
+      font-size: 10.6pt;
+      font-weight: 600;
+      color: var(--ink-8);
+      line-height: 1.18;
+    }
+    .ablation-pill strong { color: var(--ink-9); font-weight: 900; }
+
+    .t-foot { font-size: 9.5pt; font-weight: 500; line-height: 1.2; color: var(--ink-5); }
+
+    /* =========================================================================
+       7. COLUMN 2 (VIBRANT HERO CENTER) — FULL-HEIGHT ARCHITECTURE BACKBONE
+       ========================================================================= */
+    .arch-card {
+      flex: 1;
+      min-height: 0;
+      background: linear-gradient(180deg, #f5f8ff 0%, #ffffff 12%, #ffffff 88%, #f5f8ff 100%);
+      border: 2.2px solid var(--hero);
+      border-radius: 2.8mm;
+      padding: 2mm 2.2mm;
+      box-shadow: 0 6px 22px rgba(37, 99, 235, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .arch-card svg { width: 100%; height: 100%; display: block; }
+
+    /* =========================================================================
+       8. COLUMN 3 (EMERALD RIGHT) — PHASE 1 (3 CLEAR PARTS), UNIFIED ★M1, ★M2, ★M3, STACKED RESULTS
+       ========================================================================= */
+    /* Phase 1: 3 Clearly Separated Sub-Sections with Bigger Titles */
+    .p1-stack { display: flex; flex-direction: column; gap: 1.8mm; }
+    .p1-two { display: grid; grid-template-columns: 51fr 49fr; gap: 2.4mm; }
+    .p1-box {
+      background: #ffffff;
+      border: 1.1px solid var(--amber-b);
+      border-radius: 1.8mm;
+      padding: 1.7mm 2.5mm;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7mm;
+    }
+    .p1-box-title {
+      font-size: 13pt;
+      font-weight: 900;
+      color: #92400e;
+      line-height: 1.1;
+      border-bottom: 1px solid #fef3c7;
+      padding-bottom: 0.6mm;
+    }
+    .p1-txt { font-size: 10.4pt; font-weight: 500; line-height: 1.24; color: var(--ink-8); }
+    .p1-txt strong { color: var(--ink-9); font-weight: 800; }
+    .p1-sublist { padding-left: 3.4mm; display: flex; flex-direction: column; gap: 0.55mm; }
+    .p1-sublist li { font-size: 10.2pt; font-weight: 500; line-height: 1.22; color: var(--ink-8); }
+    .p1-sublist li strong { color: var(--ink-9); font-weight: 800; }
+    .p1-takeaway {
+      margin-top: 0.6mm;
+      padding-top: 0.7mm;
+      border-top: 1px dashed var(--amber-b);
+      font-size: 10.2pt;
+      font-weight: 500;
+      line-height: 1.22;
+      color: var(--ink-8);
+    }
+    .p1-takeaway strong { color: var(--ink-9); font-weight: 800; }
+
+    /* Unified ★M1 Card (Top: Text+Formula | fig2+caption, Bottom: Text-to-3D Attention Heatmaps fig3+fig4) */
+    .m1-unified {
+      background: var(--card);
+      border: 1.2px solid var(--b-mid);
+      border-left: 5pt solid var(--emerald);
+      border-radius: 2.4mm;
+      padding: 2.4mm 3.4mm;
+      display: flex;
+      flex-direction: column;
+      gap: 2mm;
+      flex: 0 0 auto;
+    }
+    .m1-top {
+      display: grid;
+      grid-template-columns: 45fr 55fr;
+      gap: 3mm;
+      align-items: stretch;
+    }
+    .mod-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.8mm;
+      min-width: 0;
+    }
+    .mod-hdr-inline { display: flex; align-items: center; gap: 2.2mm; }
+    .mod-big-title {
+      font-size: 18.5pt;
+      font-weight: 900;
+      color: var(--emerald-dd);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+    .simple-formula {
+      display: inline-flex;
+      align-self: flex-start;
+      align-items: center;
+      gap: 2mm;
+      background: var(--emerald-s);
+      border: 1.2px solid var(--emerald-b);
+      border-radius: 1.6mm;
+      padding: 1.1mm 2.3mm;
+      font-family: var(--mono);
+      font-size: 11.4pt;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .sf-old { color: var(--ink-5); text-decoration: line-through; }
+    .sf-arr { color: var(--emerald); font-weight: 900; }
+    .sf-new { color: var(--emerald-dd); font-weight: 900; }
+
+    .mod-plain-desc { font-size: 12.2pt; font-weight: 500; line-height: 1.28; color: var(--ink-7); }
+    .mod-plain-desc.lg { font-size: 13pt; line-height: 1.32; }
+    .mod-plain-desc strong { color: var(--ink-9); font-weight: 800; }
+
+    .mod-fig-wrap {
+      border-left: 1.2px solid var(--b-light);
+      padding-left: 2.6mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1mm;
+      min-width: 0;
+    }
+    .mod-fig-wrap img {
+      width: 100%;
+      height: auto;
+      max-height: 49mm;
+      object-fit: contain;
+      display: block;
+    }
+    .fig-note {
+      font-size: 10.1pt;
+      font-weight: 500;
+      line-height: 1.22;
+      color: var(--ink-5);
+      background: #f8fafc;
+      border-left: 2.5pt solid var(--emerald);
+      padding: 0.9mm 2mm;
+      border-radius: 0 1mm 1mm 0;
+    }
+    .fig-note strong { color: var(--ink-9); font-weight: 800; }
+
+    .m1-heatmaps {
+      border-top: 1.2px solid var(--b-light);
+      padding-top: 1.6mm;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2mm;
+    }
+    .m1-hm-sub {
+      font-size: 11.4pt;
+      font-weight: 600;
+      color: var(--ink-7);
+      line-height: 1.18;
+    }
+    .m1-hm-sub strong { color: var(--emerald-dd); font-weight: 900; }
+    .viz-pair-right {
+      display: grid;
+      grid-template-columns: 1.92fr 3.25fr;
+      gap: 2.4mm;
+      align-items: center;
+    }
+    .viz-pane { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .viz-pane + .viz-pane { border-left: 1.2px solid var(--b-light); padding-left: 2.4mm; }
+    .viz-pane img { width: 100%; height: auto; max-height: 45mm; object-fit: contain; display: block; }
+
+    /* ★M2 Card (Bigger Font, Zero Empty Space + Figure Commentary) */
+    .mod-split-card {
+      background: var(--card);
+      border: 1.2px solid var(--b-mid);
+      border-left: 5pt solid var(--emerald);
+      border-radius: 2.4mm;
+      padding: 2.4mm 3.4mm;
+      display: grid;
+      grid-template-columns: 45fr 55fr;
+      gap: 3mm;
+      align-items: stretch;
+      flex: 0 0 auto;
+    }
+
+    /* Compact Full-Width ★M3 Bar */
+    .mod-m3-bar {
+      background: var(--magenta-s);
+      border: 1.2px solid var(--magenta-b);
+      border-left: 5pt solid var(--magenta);
+      border-radius: 2.4mm;
+      padding: 2mm 3.4mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2.8mm;
+      flex: 0 0 auto;
+    }
+    .m3-left { display: flex; align-items: center; gap: 2.2mm; flex-shrink: 0; }
+    .m3-title { font-size: 16.2pt; font-weight: 900; color: var(--magenta-d); white-space: nowrap; }
+    .m3-desc { font-size: 11.4pt; font-weight: 500; line-height: 1.22; color: var(--ink-8); flex: 1; }
+    .m3-desc strong { color: var(--ink-9); font-weight: 800; }
+
+    /* Bottom Stacked Results Card: Table ABOVE fig1 (Zero Dead White Space, Full X-Axis Margin) */
+    .results-stacked-card {
+      background: var(--card);
+      border: 1.2px solid var(--b-mid);
+      border-left: 5pt solid var(--emerald);
+      border-radius: 2.4mm;
+      padding: 2.2mm 3.4mm 2.4mm 3.4mm;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5mm;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .results-fig-stacked {
+      flex: 1;
+      min-height: 0;
+      border-top: 1.1px solid var(--b-light);
+      padding: 1.2mm 0 0.8mm 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .results-fig-stacked img {
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* =========================================================================
+       9. FOOTER BAR (14mm) — REFERENCES & REAL LOCAL LOGOS
+       ========================================================================= */
+    .poster-footer {
+      height: 14mm;
+      flex-shrink: 0;
+      border-top: 1.2px solid var(--b-mid);
+      padding: 1.4mm 1mm 0 1mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6mm;
+    }
+    .footer-refs { font-size: 10.8pt; font-weight: 500; line-height: 1.2; color: var(--ink-5); }
+    .footer-refs strong { color: var(--ink-9); font-weight: 800; }
+
+    .footer-inst {
+      display: inline-flex;
+      align-items: center;
+      gap: 3.8mm;
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 1.2px solid var(--b-mid);
+      border-radius: 2mm;
+      padding: 0.8mm 4mm;
+      height: 12mm;
+    }
+    .logo-ens-ftr { height: 10.5mm; width: auto; object-fit: contain; display: block; }
+    .logo-mva-ftr { height: 7.5mm; width: auto; object-fit: contain; display: block; }
+    .ftr-sep { width: 1.2px; height: 7.5mm; background: var(--b-mid); flex-shrink: 0; }
+    .footer-inst-txt { font-size: 11.2pt; font-weight: 800; color: var(--ink-9); white-space: nowrap; }
+
+    /* =========================================================================
+       10. EXACT A1 PRINT ENGINE (841mm × 594mm)
+       ========================================================================= */
+    @page { size: 841mm 594mm; margin: 0; }
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        width: 841mm !important;
+        height: 594mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+      }
+      .toolbar, .guide-overlay { display: none !important; }
+      .stage { padding: 0 !important; margin: 0 !important; display: block !important; overflow: visible !important; }
+      .poster-holder, .poster-wrapper {
+        transform: none !important;
+        width: 841mm !important;
+        height: 594mm !important;
+      }
+      #poster-canvas {
+        box-shadow: none !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Screen-Only Studio Toolbar -->
+  <div class="toolbar" role="toolbar" aria-label="A1 Poster Controls">
+    <span class="tb-badge">A1 Landscape · 841 × 594 mm</span>
+    <div class="tb-grp">
+      <button class="tb-btn active" id="btn-fit" onclick="setZoom('fit')">Fit</button>
+      <button class="tb-btn" id="btn-50" onclick="setZoom(0.5)">50%</button>
+      <button class="tb-btn" id="btn-75" onclick="setZoom(0.75)">75%</button>
+      <button class="tb-btn" id="btn-100" onclick="setZoom(1.0)">100%</button>
+    </div>
+    <div class="tb-grp">
+      <button class="tb-btn" id="btn-guides" onclick="toggleGuides()">Show Print Guides</button>
+    </div>
+    <div class="tb-grp">
+      <button class="tb-btn primary" onclick="window.print()">Print / Export A1 PDF</button>
+    </div>
+  </div>
+
+  <!-- Exact A1 Landscape Poster Canvas -->
+  <div class="stage">
+    <div class="poster-holder" id="scaleHolder">
+      <div class="poster-wrapper" id="scaleWrapper">
+        <main id="poster-canvas">
+
+          <!-- Print Cut / Fold Guides Overlay -->
+          <div class="guide-overlay" aria-hidden="true">
+            <div class="guide-v-main"></div>
+            <div class="guide-h-main"></div>
+            <div class="guide-v-sub s1"></div>
+            <div class="guide-v-sub s3"></div>
+            <span class="guide-tag gt-tl">A3 · Top-Left (420.5 × 297 mm)</span>
+            <span class="guide-tag gt-tr">A3 · Top-Right (420.5 × 297 mm)</span>
+            <span class="guide-tag gt-bl">A3 · Bottom-Left (420.5 × 297 mm)</span>
+            <span class="guide-tag gt-br">A3 · Bottom-Right (420.5 × 297 mm)</span>
+          </div>
+
+          <!-- =================================================================
+               1. COMPACT WIDE HEADER BAND (40mm)
+               ================================================================= -->
+          <header class="poster-header">
+            <div class="hdr-logo-box">
+              <img class="logo-ens-hdr" src="./logo_ensps.png" alt="ENS Paris-Saclay" />
+            </div>
+
+            <div class="hdr-center">
+              <h1 class="p-title">
+                PointACT for 3D Robotic Manipulation: <span class="p-title-accent">Multi-Scale Interaction &amp; Language-Guided Pooling</span>
+              </h1>
+              <div class="p-sub">Critical Analysis &amp; Extensions of PointACT (Shizhe Chen, Paul Pacaud, Cordelia Schmid — Inria, ENS, CNRS, PSL)</div>
+              <div class="p-author">Amine Meddeb &nbsp;·&nbsp; Master MVA, ENS Paris-Saclay &nbsp;·&nbsp; Robotics Course</div>
+            </div>
+
+            <div class="hdr-logo-box">
+              <img class="logo-mva-hdr" src="./logo-mva.png" alt="Master MVA" />
+              <span class="hdr-course-pill">Robotics</span>
+            </div>
+          </header>
+
+          <!-- =================================================================
+               2. MAIN 3-COLUMN BODY (SOBER LEFT | VIBRANT HERO CENTER | EMERALD RIGHT)
+               ================================================================= -->
+          <div class="poster-body">
+
+            <!-- ================= COLUMN 1 (LEFT, SOBER SLATE): ORIGINAL POINTACT PAPER ================= -->
+            <section class="col">
+              <div class="sec-bar sober">
+                <span class="sec-num">01</span>
+                <h2 class="sec-title">Original PointACT Paper</h2>
+              </div>
+
+              <!-- Problem Block -->
+              <div class="card sober-rose">
+                <div class="c-head">
+                  <h3 class="c-title lg rose">Problem: Why Prior 3D VLAs Fail</h3>
+                </div>
+                <div class="prob-list">
+                  <div class="prob-tile">
+                    <div class="prob-head">2D-Only Policies Lack 3D Grounding</div>
+                    <div class="prob-line">RGB-only VLAs rely on ambiguous monocular depth, weakening spatial reasoning and viewpoint robustness.</div>
+                  </div>
+                  <div class="prob-tile">
+                    <div class="prob-head">Monolithic 3D Injection Disrupts VLM</div>
+                    <div class="prob-line">Feeding point tokens into the VLM interferes with pretrained features — <strong>EO1+Point drops 73.2% → 18.6%</strong> (RLBench).</div>
+                  </div>
+                  <div class="prob-tile">
+                    <div class="prob-head">Coarse Dual-System Fusion Loses Detail</div>
+                    <div class="prob-line">Fusing only final-layer point features (<strong>GR00T+Point</strong>) prevents fine-grained geometric influence on grasping.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Method Block ①–⑤ (Airy, Spaced, Paper-Quoted Why & Benefit Commentary) -->
+              <div class="card sober grow">
+                <div class="c-head">
+                  <h3 class="c-title lg sober">PointACT Method (①–⑤)</h3>
+                  <span class="c-pill">Chen et al., 2026</span>
+                </div>
+
+                <div class="method-list">
+                  <div class="m-row">
+                    <span class="m-badge">1</span>
+                    <div class="m-body">
+                      <div class="m-title-row">
+                        <div class="m-title">Frozen VLM Backbone</div>
+                        <span class="m-mech">Qwen2.5-VL · 0∇</span>
+                      </div>
+                      <div class="m-desc">Kept frozen to <em>“preserve general-purpose semantic representations”</em> and avoid catastrophic forgetting; 2D cues remain critical (removing images drops Spatial <strong>97.4% → 94.2%</strong>).</div>
+                    </div>
+                  </div>
+
+                  <div class="m-row">
+                    <span class="m-badge">2</span>
+                    <div class="m-body">
+                      <div class="m-title-row">
+                        <div class="m-title">Multi-Scale 3D Backbone (PTv3)</div>
+                        <span class="m-mech">4096 → 16 pts · 5 Stages</span>
+                      </div>
+                      <div class="m-desc">Pretrained via large-scale 3D self-supervision (Concerto), providing <em>“strong low-level geometric priors”</em> (<strong>+4.2 pts</strong> over scratch) across fine local contact detail and global layout.</div>
+                      <div class="inline-fig-wrap">
+                        <div class="inline-fig-hdr">
+                          <div class="inline-fig-title">5-Stage 3D Spatial Hierarchy</div>
+                          <span class="c-pill">1 cm Voxels → Global</span>
+                        </div>
+                        <div class="inline-fig-imgbox">
+                          <img src="./fig6_ptv3_window_pyramid.png" alt="PTv3 Multi-Scale 3D Window Pyramid" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="m-row">
+                    <span class="m-badge">3</span>
+                    <div class="m-body">
+                      <div class="m-title-row">
+                        <div class="m-title">Bottleneck Window Self-Attention</div>
+                        <span class="m-mech">O(N) · Eq. (4) Mean</span>
+                      </div>
+                      <div class="m-desc">Action tokens act as a <em>“latent bottleneck aggregating local geometric context”</em> in linear complexity over <strong>K</strong> disjoint windows, then average all window copies via <strong>(1/K) Σ X<sub>k</sub></strong>.</div>
+                    </div>
+                  </div>
+
+                  <div class="m-row">
+                    <span class="m-badge">4</span>
+                    <div class="m-body">
+                      <div class="m-title-row">
+                        <div class="m-title">Dual Pathways &amp; VLM Guidance</div>
+                        <span class="m-mech">Q=Act · K,V=VLM</span>
+                      </div>
+                      <div class="m-desc">Uses <em>“distinct FFNs to distinguish action and point modalities”</em> before VLM cross-attention (Eq. 5) injects <em>“high-level visual and linguistic instructions”</em> into actions at every scale.</div>
+                    </div>
+                  </div>
+
+                  <div class="m-row">
+                    <span class="m-badge">5</span>
+                    <div class="m-body">
+                      <div class="m-title-row">
+                        <div class="m-title">Action Prediction Head</div>
+                        <span class="m-mech">L2 Reg. · H=16, k=8</span>
+                      </div>
+                      <div class="m-desc">Regression MLP with L2 loss (Eq. 6, <em>“more training-efficient than diffusion”</em>) predicts continuous action chunks on LIBERO, or point-anchored keypoints on RLBench (<strong>82.3%</strong>).</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Short PointACT Limitations Module -->
+              <div class="card sober-lim">
+                <div class="c-head">
+                  <h3 class="c-title amber">Key Limitations of PointACT</h3>
+                  <span class="c-pill amber">→ Phase 1 &amp; ★M1–M3</span>
+                </div>
+                <div class="lim-list">
+                  <div class="lim-row"><strong>Limited Failure Recovery:</strong> Open-loop <code>k=8</code> lacks reactive recovery after shifts or missed grasps.</div>
+                  <div class="lim-row"><strong>Blind Uniform Mean (★M1):</strong> Equal <code>1/K</code> averaging weights static clutter equally with target objects.</div>
+                  <div class="lim-row"><strong>VLM-Blind 3D Points (★M2–M3):</strong> 3D tokens lack direct language grounding and occlusion resilience.</div>
+                </div>
+              </div>
+
+              <!-- Original LIBERO Benchmark Table I -->
+              <div class="card sober">
+                <div class="c-head">
+                  <h3 class="c-title sober">Original LIBERO Benchmark</h3>
+                  <span class="c-pill">Table I · 500 ep.</span>
+                </div>
+                <table class="bt">
+                  <thead>
+                    <tr>
+                      <th>Model (Params)</th>
+                      <th class="ctr">Cam</th>
+                      <th class="num">Spatial</th>
+                      <th class="num">Long</th>
+                      <th class="num">Avg</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>OpenVLA (7B, 2D)</td><td class="ctr">1</td><td class="num">84.7%</td><td class="num">53.7%</td><td class="num">76.5%</td></tr>
+                    <tr><td>GR00T-N1.5 (3B, 2D)</td><td class="ctr">2</td><td class="num">92.0%</td><td class="num">76.0%</td><td class="num">86.5%</td></tr>
+                    <tr><td>EO1 Reprod. (3B, 2D)</td><td class="ctr">1</td><td class="num">91.8%</td><td class="num">85.6%</td><td class="num">93.1%</td></tr>
+                    <tr class="hl-sober"><td>PointACT (Paper, 3B)</td><td class="ctr">1</td><td class="num">97.4%</td><td class="num">90.6%</td><td class="num">96.0%</td></tr>
+                  </tbody>
+                </table>
+                <div class="ablation-pill">
+                  3D Ablation (Spatial): EO1+Pt 94.0% · GR00T+Pt 92.0% · <strong>PointACT 97.4%</strong>
+                </div>
+              </div>
+            </section>
+
+            <!-- ================= COLUMN 2 (CENTER HERO, VIBRANT ELECTRIC BLUE-INDIGO): ARCHITECTURE ================= -->
+            <section class="col">
+              <div class="sec-bar hero">
+                <span class="sec-num">02</span>
+                <h2 class="sec-title">Dual-Stream Architecture</h2>
+              </div>
+
+              <!-- FULL-HEIGHT HERO ARCHITECTURE SVG WITH WIDE RIGHT LOOP CORRIDOR & BOLD LOOP ARROW -->
+              <div class="arch-card">
+                <svg viewBox="0 0 886 1620" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" style="font-family:'Inter',sans-serif;">
+                  <defs>
+                    <marker id="m-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#1e3a8a"/></marker>
+                    <marker id="m-loop" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse"><path d="M0 0.8L10 5L0 9.2z" fill="#2563eb"/></marker>
+                    <marker id="m-vio" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#6d28d9"/></marker>
+                    <marker id="m-amb" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#d97706"/></marker>
+                    <marker id="m-sky" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#0284c7"/></marker>
+                    <marker id="m-em" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#059669"/></marker>
+                    <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#2563eb"/>
+                      <stop offset="100%" stop-color="#4f46e5"/>
+                    </linearGradient>
+                  </defs>
+
+                  <!-- ==================== TOP ROW: 3 INPUTS (y=12..142) ==================== -->
+                  <!-- ① Frozen VLM -->
+                  <rect x="8" y="12" width="246" height="130" rx="14" fill="#f5f3ff" stroke="#6d28d9" stroke-width="3.6"/>
+                  <circle cx="38" cy="48" r="18" fill="#2563eb"/>
+                  <text x="38" y="55" text-anchor="middle" font-size="22" font-weight="900" fill="#ffffff" font-family="JetBrains Mono,monospace">1</text>
+                  <text x="150" y="57" text-anchor="middle" font-size="27" font-weight="900" fill="#5b21b6">Frozen VLM</text>
+                  <text x="131" y="100" text-anchor="middle" font-size="20" font-weight="700" fill="#334155">RGB Image + Text</text>
+                  <text x="131" y="128" text-anchor="middle" font-size="16" font-weight="800" fill="#047857">2D RGB Intact ✓</text>
+
+                  <!-- Action Queries -->
+                  <rect x="268" y="12" width="252" height="130" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="3.6"/>
+                  <text x="394" y="64" text-anchor="middle" font-size="27" font-weight="900" fill="#b45309">Action Queries</text>
+                  <text x="394" y="110" text-anchor="middle" font-size="20" font-weight="700" fill="#334155">State + Tokens</text>
+
+                  <!-- 3D Point Cloud -->
+                  <rect x="534" y="12" width="258" height="130" rx="14" fill="#f0f9ff" stroke="#0284c7" stroke-width="3.6"/>
+                  <text x="663" y="64" text-anchor="middle" font-size="27" font-weight="900" fill="#0369a1">3D Point Cloud</text>
+                  <text x="663" y="110" text-anchor="middle" font-size="20" font-weight="700" fill="#334155">Scene Geometry</text>
+
+                  <!-- Vertical Violet Frozen VLM Guidance Rail (x=14..68, y=166..1084) -->
+                  <line x1="41" y1="142" x2="41" y2="166" stroke="#6d28d9" stroke-width="4.4"/>
+                  <rect x="14" y="166" width="54" height="918" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="3.4"/>
+                  <text x="41" y="625" text-anchor="middle" font-size="25" font-weight="900" fill="#5b21b6" transform="rotate(-90 41 625)" letter-spacing="0.05em">FROZEN VLM GUIDANCE (Z_vlm)</text>
+
+                  <!-- Action Stream Entry Arrow -->
+                  <path d="M394 142 L394 202 L262 202 L262 342" fill="none" stroke="#d97706" stroke-width="4.2" marker-end="url(#m-amb)"/>
+
+                  <!-- Point Cloud Entry Arrow into ★M3 -->
+                  <line x1="663" y1="142" x2="663" y2="164" stroke="#0284c7" stroke-width="4.2" marker-end="url(#m-sky)"/>
+
+                  <!-- ★M3 Semantic Point-Dropout (y=168..256) -->
+                  <rect x="462" y="168" width="330" height="88" rx="12" fill="#fdf2f8" stroke="#db2777" stroke-width="3.6" stroke-dasharray="9,5"/>
+                  <rect x="476" y="186" width="76" height="44" rx="8" fill="#db2777"/>
+                  <text x="514" y="216" text-anchor="middle" font-size="21" font-weight="900" fill="#ffffff" font-family="JetBrains Mono,monospace">★M3</text>
+                  <text x="674" y="210" text-anchor="middle" font-size="25" font-weight="900" fill="#be185d">Point-Dropout</text>
+                  <text x="674" y="240" text-anchor="middle" font-size="17" font-weight="700" fill="#831843">Train-Only 3D Occlusion</text>
+
+                  <line x1="663" y1="256" x2="663" y2="278" stroke="#0284c7" stroke-width="4.2" marker-end="url(#m-sky)"/>
+
+                  <!-- ==================== MAIN 3D BACKBONE CONTAINER ② (VIBRANT HERO BLUE BORDER & HEADER!) ==================== -->
+                  <rect x="80" y="282" width="712" height="1170" rx="16" fill="#ffffff" stroke="#2563eb" stroke-width="4"/>
+                  <rect x="80" y="282" width="712" height="54" rx="14" fill="url(#heroGrad)"/>
+                  <circle cx="112" cy="309" r="18" fill="#ffffff"/>
+                  <text x="112" y="316" text-anchor="middle" font-size="22" font-weight="900" fill="#1d4ed8" font-family="JetBrains Mono,monospace">2</text>
+                  <text x="454" y="318" text-anchor="middle" font-size="25" font-weight="900" fill="#ffffff" letter-spacing="0.02em">MULTI-SCALE 3D BACKBONE (PTv3)</text>
+
+                  <!-- Dual Vertical Stream Lanes -->
+                  <rect x="92" y="348" width="332" height="908" rx="12" fill="#fffbeb" fill-opacity="0.65" stroke="#fde68a" stroke-width="1.8"/>
+                  <text x="258" y="378" text-anchor="middle" font-size="20" font-weight="900" fill="#b45309" letter-spacing="0.03em">ACTION STREAM</text>
+
+                  <rect x="436" y="348" width="344" height="908" rx="12" fill="#f0f9ff" fill-opacity="0.72" stroke="#bae6fd" stroke-width="1.8"/>
+                  <text x="608" y="378" text-anchor="middle" font-size="20" font-weight="900" fill="#0369a1" letter-spacing="0.03em">3D POINT STREAM</text>
+
+                  <!-- Inner Dashed Repeating Stage Container (y=390..1118) -->
+                  <rect x="100" y="390" width="672" height="728" rx="12" fill="none" stroke="#2563eb" stroke-opacity="0.5" stroke-width="2.4" stroke-dasharray="8,5"/>
+
+                  <!-- Row 1: ③ Broadcast Actions | ③ 3D Spatial Windows (y=406..482) -->
+                  <rect x="110" y="406" width="306" height="76" rx="11" fill="#fffbeb" stroke="#d97706" stroke-width="3.2"/>
+                  <circle cx="136" cy="444" r="16" fill="#2563eb"/>
+                  <text x="136" y="451" text-anchor="middle" font-size="19" font-weight="900" fill="#ffffff" font-family="JetBrains Mono,monospace">3</text>
+                  <text x="280" y="453" text-anchor="middle" font-size="24" font-weight="900" fill="#b45309">Broadcast Actions</text>
+
+                  <rect x="446" y="406" width="316" height="76" rx="11" fill="#f0f9ff" stroke="#0284c7" stroke-width="3.2"/>
+                  <circle cx="472" cy="444" r="16" fill="#2563eb"/>
+                  <text x="472" y="451" text-anchor="middle" font-size="19" font-weight="900" fill="#ffffff" font-family="JetBrains Mono,monospace">3</text>
+                  <text x="622" y="453" text-anchor="middle" font-size="24" font-weight="900" fill="#0369a1">3D Spatial Windows</text>
+
+                  <!-- 4 Amber + 4 Sky Blue Arrows into Window Self-Attention -->
+                  <path d="M263 482 L263 498 M168 498 L652 498" fill="none" stroke="#d97706" stroke-width="3.2"/>
+                  <line x1="168" y1="498" x2="168" y2="526" stroke="#d97706" stroke-width="3.2" marker-end="url(#m-amb)"/>
+                  <line x1="330" y1="498" x2="330" y2="526" stroke="#d97706" stroke-width="3.2" marker-end="url(#m-amb)"/>
+                  <line x1="490" y1="498" x2="490" y2="526" stroke="#d97706" stroke-width="3.2" marker-end="url(#m-amb)"/>
+                  <line x1="652" y1="498" x2="652" y2="526" stroke="#d97706" stroke-width="3.2" marker-end="url(#m-amb)"/>
+
+                  <path d="M604 482 L604 512 M224 512 L708 512" fill="none" stroke="#0284c7" stroke-width="3.2"/>
+                  <line x1="224" y1="512" x2="224" y2="526" stroke="#0284c7" stroke-width="3.2" marker-end="url(#m-sky)"/>
+                  <line x1="386" y1="512" x2="386" y2="526" stroke="#0284c7" stroke-width="3.2" marker-end="url(#m-sky)"/>
+                  <line x1="546" y1="512" x2="546" y2="526" stroke="#0284c7" stroke-width="3.2" marker-end="url(#m-sky)"/>
+                  <line x1="708" y1="512" x2="708" y2="526" stroke="#0284c7" stroke-width="3.2" marker-end="url(#m-sky)"/>
+
+                  <!-- Row 2: ③ Window Self-Attention (y=530..658) -->
+                  <rect x="110" y="530" width="652" height="128" rx="13" fill="#eff6ff" stroke="#2563eb" stroke-width="3.4"/>
+                  <circle cx="140" cy="566" r="17" fill="#2563eb"/>
+                  <text x="140" y="573" text-anchor="middle" font-size="20" font-weight="900" fill="#ffffff" font-family="JetBrains Mono,monospace">3</text>
+                  <text x="448" y="576" text-anchor="middle" font-size="29" font-weight="900" fill="#1e3a8a">Window Self-Attention</text>
+
+                  <g transform="translate(126, 598)">
+                    <rect x="0" y="0" width="144" height="44" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="2.2"/>
+                    <text x="72" y="30" text-anchor="middle" font-size="20" font-weight="800" fill="#0369a1">Window 1</text>
+
+                    <rect x="158" y="0" width="146" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="3.2"/>
+                    <text x="231" y="30" text-anchor="middle" font-size="20" font-weight="900" fill="#065f46">Window 2 ★</text>
+
+                    <rect x="318" y="0" width="144" height="44" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="2.2"/>
+                    <text x="390" y="30" text-anchor="middle" font-size="20" font-weight="800" fill="#0369a1">Window 3</text>
+
+                    <rect x="476" y="0" width="144" height="44" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="2.2"/>
+                    <text x="548" y="30" text-anchor="middle" font-size="20" font-weight="800" fill="#0369a1">Window 4</text>
+                  </g>
+
+                  <!-- Split Arrows Below Window Self-Attention -->
+                  <line x1="263" y1="658" x2="263" y2="704" stroke="#d97706" stroke-width="4.2" marker-end="url(#m-amb)"/>
+                  <rect x="276" y="666" width="122" height="28" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/>
+                  <text x="337" y="686" text-anchor="middle" font-size="16" font-weight="900" fill="#b45309">K copies</text>
+
+                  <line x1="604" y1="658" x2="604" y2="954" stroke="#0284c7" stroke-width="4.2" marker-end="url(#m-sky)"/>
+                  <rect x="460" y="746" width="288" height="64" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.8"/>
+                  <text x="604" y="786" text-anchor="middle" font-size="23" font-weight="900" fill="#0369a1">Reassemble 3D Points</text>
+
+                  <!-- Row 3 Left: ★M1 Window Language Pooling -->
+                  <line x1="68" y1="768" x2="106" y2="768" stroke="#059669" stroke-width="4.2" marker-end="url(#m-em)"/>
+                  <rect x="44" y="730" width="66" height="26" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+                  <text x="77" y="748.5" text-anchor="middle" font-size="14" font-weight="900" fill="#065f46" font-family="JetBrains Mono,monospace">★q_vlm</text>
+
+                  <rect x="110" y="708" width="306" height="116" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="3.8"/>
+                  <rect x="122" y="722" width="72" height="34" rx="7" fill="#059669"/>
+                  <text x="158" y="746" text-anchor="middle" font-size="19" font-weight="900" fill="#ffffff" font-family="JetBrains Mono,monospace">★M1</text>
+                  <text x="304" y="747" text-anchor="middle" font-size="23" font-weight="900" fill="#064e3b">Window LangPool</text>
+                  <rect x="132" y="768" width="262" height="40" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.8"/>
+                  <text x="263" y="795" text-anchor="middle" font-size="20" font-weight="900" fill="#064e3b" font-family="JetBrains Mono,monospace">Z = Σ α_k X_k</text>
+
+                  <line x1="263" y1="824" x2="263" y2="858" stroke="#d97706" stroke-width="4.2" marker-end="url(#m-amb)"/>
+
+                  <!-- Row 4 Left: ④ VLM Action Guidance -->
+                  <line x1="68" y1="920" x2="106" y2="920" stroke="#6d28d9" stroke-width="4.2" marker-end="url(#m-vio)"/>
+                  <rect x="52" y="882" width="52" height="26" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+                  <text x="78" y="900.5" text-anchor="middle" font-size="15" font-weight="900" fill="#5b21b6" font-family="JetBrains Mono,monospace">K,V</text>
+
+                  <rect x="110" y="862" width="306" height="116" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="3.4"/>
+                  <circle cx="136" cy="896" r="16" fill="#2563eb"/>
+                  <text x="136" y="903" text-anchor="middle" font-size="19" font-weight="900" fill="#ffffff" font-family="JetBrains Mono,monospace">4</text>
+                  <text x="284" y="904" text-anchor="middle" font-size="23.5" font-weight="900" fill="#b45309">VLM Action Guidance</text>
+                  <rect x="128" y="924" width="270" height="38" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
+                  <text x="263" y="950" text-anchor="middle" font-size="17" font-weight="900" fill="#92400e" font-family="JetBrains Mono,monospace">Q = Actions · K,V = VLM</text>
+
+                  <!-- Clean Green Arrow to ★M2 routed BELOW ④ box at y=1042 -->
+                  <line x1="68" y1="1042" x2="442" y2="1042" stroke="#059669" stroke-width="4.2" marker-end="url(#m-em)"/>
+                  <rect x="86" y="1006" width="144" height="28" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+                  <text x="158" y="1026" text-anchor="middle" font-size="15.5" font-weight="900" fill="#065f46" font-family="JetBrains Mono,monospace">★ K,V = VLM</text>
+
+                  <!-- Action Downward Arrow Bridging Over Green Arrow -->
+                  <line x1="263" y1="978" x2="263" y2="1136" stroke="#ffffff" stroke-width="12"/>
+                  <line x1="263" y1="978" x2="263" y2="1136" stroke="#d97706" stroke-width="4.2" marker-end="url(#m-amb)"/>
+
+                  <!-- Row 4 Right: ★M2 Gated 3D Grounding -->
+                  <rect x="446" y="958" width="316" height="130" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="3.8"/>
+                  <rect x="458" y="972" width="72" height="34" rx="7" fill="#059669"/>
+                  <text x="494" y="996" text-anchor="middle" font-size="19" font-weight="900" fill="#ffffff" font-family="JetBrains Mono,monospace">★M2</text>
+                  <text x="646" y="997" text-anchor="middle" font-size="22" font-weight="900" fill="#064e3b">Gated 3D Grounding</text>
+                  <rect x="464" y="1018" width="280" height="36" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.8"/>
+                  <text x="604" y="1042" text-anchor="middle" font-size="16.5" font-weight="900" fill="#064e3b" font-family="JetBrains Mono,monospace">Q = 3D Pts · K,V = VLM</text>
+                  <text x="604" y="1077" text-anchor="middle" font-size="16.5" font-weight="800" fill="#047857">Deep Stages (S3–S4)</text>
+
+                  <line x1="604" y1="1088" x2="604" y2="1136" stroke="#0284c7" stroke-width="4.2" marker-end="url(#m-sky)"/>
+
+                  <!-- Row 5: Inter-Stage Transition (y=1140..1234) -->
+                  <rect x="100" y="1140" width="672" height="94" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.4" stroke-dasharray="7,4"/>
+                  <text x="436" y="1164" text-anchor="middle" font-size="16" font-weight="900" fill="#1e3a8a" letter-spacing="0.04em">INTER-STAGE TRANSITION</text>
+
+                  <rect x="112" y="1174" width="302" height="50" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2.8"/>
+                  <text x="263" y="1207" text-anchor="middle" font-size="22" font-weight="900" fill="#b45309">Scale Projection</text>
+
+                  <rect x="446" y="1174" width="314" height="50" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.8"/>
+                  <text x="603" y="1207" text-anchor="middle" font-size="22" font-weight="900" fill="#0369a1">3D Grid Downsampling</text>
+
+                  <!-- ==================== BOLD HIGH-VISIBILITY RIGHT-OUTSIDE LOOP ARROW (x=760 -> 846 -> 766) ==================== -->
+                  <!-- Exits clearly OUTSIDE Container ② into wide corridor x=792..880 and returns cleanly to Row 1! -->
+                  <path d="M772 1198 L846 1198 L846 444 L768 444" fill="none" stroke="#ffffff" stroke-width="14" stroke-linejoin="round"/>
+                  <path d="M772 1198 L846 1198 L846 444 L768 444" fill="none" stroke="#2563eb" stroke-width="6.5" stroke-dasharray="14,7" stroke-linejoin="round" marker-end="url(#m-loop)"/>
+                  <!-- Big Electric Blue Pill Badge Along Loop Corridor -->
+                  <rect x="820" y="688" width="52" height="264" rx="12" fill="url(#heroGrad)" stroke="#ffffff" stroke-width="3"/>
+                  <text x="846" y="820" text-anchor="middle" font-size="21" font-weight="900" fill="#ffffff" transform="rotate(-90 846 820)" letter-spacing="0.04em">↻ NEXT STAGE (×5)</text>
+
+                  <!-- Bottom Inside ②: 5-Stage Pyramid Strip (y=1272..1436) -->
+                  <rect x="92" y="1272" width="688" height="164" rx="13" fill="#f8fafc" stroke="#93c5fd" stroke-width="2.4"/>
+                  <circle cx="122" cy="1302" r="15" fill="#2563eb"/>
+                  <text x="122" y="1309" text-anchor="middle" font-size="18" font-weight="900" fill="#ffffff" font-family="JetBrains Mono,monospace">2</text>
+                  <text x="150" y="1310" font-size="22" font-weight="900" fill="#1e3a8a">5-Stage Pyramid (Fine → Global)</text>
+
+                  <g transform="translate(104, 1330)">
+                    <rect x="0" y="0" width="120" height="88" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="2.6"/>
+                    <text x="60" y="38" text-anchor="middle" font-size="23" font-weight="900" fill="#0369a1">Stage 0</text>
+                    <text x="60" y="68" text-anchor="middle" font-size="15.5" font-weight="800" fill="#059669">★M1 Fine</text>
+                    <line x1="122" y1="44" x2="132" y2="44" stroke="#1e3a8a" stroke-width="3" marker-end="url(#m-dark)"/>
+
+                    <g transform="translate(136,0)">
+                      <rect x="0" y="0" width="120" height="88" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="2.6"/>
+                      <text x="60" y="38" text-anchor="middle" font-size="23" font-weight="900" fill="#0369a1">Stage 1</text>
+                      <text x="60" y="68" text-anchor="middle" font-size="15.5" font-weight="800" fill="#059669">★M1</text>
+                      <line x1="122" y1="44" x2="132" y2="44" stroke="#1e3a8a" stroke-width="3" marker-end="url(#m-dark)"/>
+                    </g>
+
+                    <g transform="translate(272,0)">
+                      <rect x="0" y="0" width="120" height="88" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="2.6"/>
+                      <text x="60" y="38" text-anchor="middle" font-size="23" font-weight="900" fill="#0369a1">Stage 2</text>
+                      <text x="60" y="68" text-anchor="middle" font-size="15.5" font-weight="800" fill="#059669">★M1</text>
+                      <line x1="122" y1="44" x2="132" y2="44" stroke="#1e3a8a" stroke-width="3" marker-end="url(#m-dark)"/>
+                    </g>
+
+                    <g transform="translate(408,0)">
+                      <rect x="0" y="0" width="120" height="88" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="3"/>
+                      <text x="60" y="38" text-anchor="middle" font-size="23" font-weight="900" fill="#065f46">Stage 3</text>
+                      <text x="60" y="68" text-anchor="middle" font-size="15" font-weight="900" fill="#047857">★M1+★M2</text>
+                      <line x1="122" y1="44" x2="132" y2="44" stroke="#1e3a8a" stroke-width="3" marker-end="url(#m-dark)"/>
+                    </g>
+
+                    <g transform="translate(544,0)">
+                      <rect x="0" y="0" width="120" height="88" rx="9" fill="#ecfdf5" stroke="#065f46" stroke-width="3"/>
+                      <text x="60" y="38" text-anchor="middle" font-size="23" font-weight="900" fill="#064e3b">Stage 4</text>
+                      <text x="60" y="68" text-anchor="middle" font-size="15" font-weight="900" fill="#047857">★M2 Global</text>
+                    </g>
+                  </g>
+
+                  <!-- Arrow from Stage 4 to Action Prediction Head -->
+                  <line x1="708" y1="1418" x2="708" y2="1474" stroke="#d97706" stroke-width="4.4" marker-end="url(#m-amb)"/>
+
+                  <!-- ==================== BOTTOM OUTPUT ⑤ (y=1478..1606) ==================== -->
+                  <rect x="80" y="1478" width="712" height="128" rx="15" fill="#fffbeb" stroke="#d97706" stroke-width="3.6"/>
+                  <circle cx="114" cy="1542" r="19" fill="#2563eb"/>
+                  <text x="114" y="1550" text-anchor="middle" font-size="23" font-weight="900" fill="#ffffff" font-family="JetBrains Mono,monospace">5</text>
+                  <text x="292" y="1534" text-anchor="middle" font-size="27" font-weight="900" fill="#b45309">Action Prediction Head</text>
+                  <text x="292" y="1572" text-anchor="middle" font-size="19" font-weight="700" fill="#334155">Continuous Control Decoder</text>
+
+                  <line x1="466" y1="1542" x2="504" y2="1542" stroke="#d97706" stroke-width="4.4" marker-end="url(#m-amb)"/>
+
+                  <rect x="512" y="1502" width="262" height="80" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="3.2"/>
+                  <text x="643" y="1538" text-anchor="middle" font-size="23" font-weight="900" fill="#92400e">Robot Action Chunk</text>
+                  <text x="643" y="1568" text-anchor="middle" font-size="17" font-weight="800" fill="#334155" font-family="JetBrains Mono,monospace">H=16 · k=8 Steps</text>
+                </svg>
+              </div>
+            </section>
+
+            <!-- ================= COLUMN 3 (RIGHT, EMERALD): PHASE 1 + UNIFIED ★M1 + ★M2 + ★M3 + STACKED RESULTS ================= -->
+            <section class="col">
+              <div class="sec-bar emerald">
+                <span class="sec-num">03</span>
+                <h2 class="sec-title">Our Extensions, Perturbation Study &amp; Results</h2>
+              </div>
+
+              <!-- 1. PHASE 1: Clearly Separated into 3 Parts with Bigger Sub-Titles -->
+              <div class="card amber">
+                <div class="c-head">
+                  <div class="mod-hdr-inline">
+                    <span class="mod-tag amb">PHASE 1</span>
+                    <h3 class="c-title amber">Test-Time Recovery &amp; Perturbation Suite</h3>
+                  </div>
+                  <span class="c-pill amber">1,600-ep. Study</span>
+                </div>
+
+                <div class="p1-stack">
+                  <!-- Part 1: Environment Perturbations (Full-Width Top Strip) -->
+                  <div class="p1-box">
+                    <div class="p1-box-title">1. Custom MuJoCo Perturbation Suite (LIBERO-Spatial)</div>
+                    <div class="p1-txt">
+                      Stress-tested baseline (<code>k=8</code>) under mid-approach <strong>Object Shift (3.5 cm)</strong>, <strong>Action Noise (σ=0.85, 6 steps)</strong>, and <strong>Combined (3.5 cm + σ=0.60)</strong> — dropping success from <strong>93.6%</strong> to <strong>67.4% / 81.6% / 65.8%</strong>.
+                    </div>
+                  </div>
+
+                  <!-- Parts 2 & 3 Side-by-Side Clearly Separated -->
+                  <div class="p1-two">
+                    <div class="p1-box">
+                      <div class="p1-box-title">2. Adaptive Horizon Monitor (k ≤ 8)</div>
+                      <ul class="p1-sublist">
+                        <li><strong>3D Depth Surprise:</strong> <code>Δd &gt; 2.5 cm</code> on <code>&gt;1.0%</code> px (<code>depth_ratio_thresh=0.010</code>) interrupts <code>k=8 → 3/1</code> (cooldown 3).</li>
+                        <li><strong>Proprioceptive Stall:</strong> Cosine sim. <code>&lt; −0.10</code> or stalled EE velocity confirmed over 2 steps.</li>
+                        <li><strong>Hysteresis Gripper:</strong> Full reversal (<code>&lt; −0.4 ↔ &gt; +0.4</code>, <code>≥10</code> steps) filters regression noise.</li>
+                      </ul>
+                    </div>
+
+                    <div class="p1-box">
+                      <div class="p1-box-title">3. Empty-Grasp Backtrack &amp; Takeaway</div>
+                      <div class="p1-txt">
+                        Closing (<code>cmd &gt; 0.2</code>) × <strong>8 steps</strong> with width <strong>&lt; 1.2 cm</strong> triggers <strong>4-step reopen</strong> + <strong>6-step reverse &amp; upward (+z)</strong> retract (<code>max=2</code>) back in-distribution.
+                      </div>
+                      <div class="p1-takeaway">
+                        <strong>Result:</strong> <strong>+6.0 pts</strong> on Shift (64% → 70%, <strong>6×</strong> fewer calls vs. <code>k=1</code>), but caps at Nominal <strong>90.0%</strong>, Noise <strong>80.0%</strong>, Combined <strong>54.0%</strong> (<strong>73.5% mean</strong>) → motivates <strong>Phase 2</strong>.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. SINGLE UNIFIED ★M1 BLOCK (Formula + Text + fig2 with Red-Line Note + fig3/fig4 Heatmaps) -->
+              <div class="m1-unified">
+                <div class="m1-top">
+                  <div class="mod-text">
+                    <div class="mod-hdr-inline">
+                      <span class="mod-tag em">★M1</span>
+                      <h3 class="mod-big-title">Window Language Pooling</h3>
+                    </div>
+                    <div class="simple-formula">
+                      <span class="sf-old">Z = (1/K) Σ X_k</span>
+                      <span class="sf-arr">→</span>
+                      <span class="sf-new">Z = Σ α_k X_k</span>
+                    </div>
+                    <p class="mod-plain-desc">
+                      Replaces uniform arithmetic averaging across 3D windows with <strong>language-guided weights α<sub>k</sub></strong> so the policy focuses on target objects and suppresses background clutter.
+                    </p>
+                  </div>
+                  <div class="mod-fig-wrap">
+                    <img src="./fig2_uniform_vs_langpool.png" alt="Window Weighting: Uniform vs Language-Guided" />
+                    <div class="fig-note">
+                      <strong>Red dashed line:</strong> unchanged uniform mean (<code>1/K</code>) baseline; <strong>green bars:</strong> learned weights <code>α_k</code> redistributed onto task-relevant 3D windows.
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Text-to-3D Attention Heatmaps directly inside ★M1 -->
+                <div class="m1-heatmaps">
+                  <div class="m1-hm-sub">
+                    <strong>Text-to-3D Point Cloud Attention Heatmaps (α<sub>k</sub>):</strong> Spatial task switch from table bowl (T0) to drawer bowl (T4), and temporal tracking across execution phases.
+                  </div>
+                  <div class="viz-pair-right">
+                    <div class="viz-pane">
+                      <img src="./fig3_spatial_focus_t0_vs_t4.png" alt="Spatial Attention Across Tasks T0 vs T4" />
+                    </div>
+                    <div class="viz-pane">
+                      <img src="./fig4_temporal_evolution_t0.png" alt="Temporal Attention Evolution on Task 0" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. ★M2 Gated 3D Grounding (Larger Airy Font + Figure Commentary on fig5) -->
+              <div class="mod-split-card">
+                <div class="mod-text">
+                  <div class="mod-hdr-inline">
+                    <span class="mod-tag em">★M2</span>
+                    <h3 class="mod-big-title">Gated 3D Grounding</h3>
+                  </div>
+                  <p class="mod-plain-desc lg">
+                    Injects <strong>language semantics</strong> directly into deep 3D scene points (Stages 3–4) via 14 learned gates, giving 3D geometry explicit object awareness without destabilizing pretrained features.
+                  </p>
+                </div>
+                <div class="mod-fig-wrap">
+                  <img src="./fig5_gated_point_ca.png" alt="Gated Point Cross-Attention Activation" />
+                  <div class="fig-note">
+                    <strong>Gate Opening:</strong> Naive uniform LR leaves gates dormant (gray, ~10⁻⁴); <strong>1-epoch warm-up + diff. LR</strong> opens all 14 gates ~100× (blue).
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4. ★M3 Semantic Point-Dropout (Single Clean Bar) -->
+              <div class="mod-m3-bar">
+                <div class="m3-left">
+                  <span class="mod-tag mag">★M3</span>
+                  <h3 class="m3-title">Semantic Point-Dropout</h3>
+                </div>
+                <div class="m3-desc">
+                  Randomly masks 3D point spheres during training while keeping <strong>2D RGB intact</strong>, forcing cross-modal depth &amp; occlusion resilience.
+                </div>
+                <span class="c-pill magenta">0 ms Test Cost</span>
+              </div>
+
+              <!-- 5. Bottom Results Card: Table STACKED ABOVE fig1 (Zero Dead White Space!) -->
+              <div class="results-stacked-card">
+                <div class="c-head">
+                  <h3 class="c-title emerald">Final LIBERO-Spatial Summary &amp; Benchmark</h3>
+                  <span class="c-pill emerald">98.4% Nominal · 83.6% Mean (+6.5 pts)</span>
+                </div>
+
+                <table class="bt results-tbl">
+                  <thead>
+                    <tr>
+                      <th>Model / Strategy</th>
+                      <th class="num">Nominal</th>
+                      <th class="num">Obj. Shift</th>
+                      <th class="num">Act. Noise</th>
+                      <th class="num">Combined</th>
+                      <th class="num">Mean</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Baseline PointACT (1× L4)</td><td class="num">93.6</td><td class="num">67.4</td><td class="num">81.6</td><td class="num">65.8</td><td class="num">77.1</td></tr>
+                    <tr><td>Closed-Loop (k=1)*</td><td class="num">—</td><td class="num">63.0</td><td class="num">—</td><td class="num">—</td><td class="num">150c</td></tr>
+                    <tr class="hl-amber"><td>Adaptive + Backtrack*</td><td class="num">90.0</td><td class="num">70.0</td><td class="num">80.0</td><td class="num">54.0</td><td class="num">73.5</td></tr>
+                    <tr><td>Active Gates (Warm-Up)</td><td class="num">96.8</td><td class="num">74.0</td><td class="num">86.3</td><td class="num">66.3</td><td class="num">80.9</td></tr>
+                    <tr class="hl-emerald"><td>★ Final Model — Window Language Pooling</td><td class="num">98.4</td><td class="num">76.0</td><td class="num">87.8</td><td class="num">72.2</td><td class="num">83.6</td></tr>
+                  </tbody>
+                </table>
+                <div class="t-foot">
+                  * Phase 1 (100 ep./regime; ~25 vs. ~150 calls/ep.). Main rows: 300–500 ep./regime, Seed 7, k=8 open-loop (3.5 cm shift, σ=0.85 noise).
+                </div>
+
+                <div class="results-fig-stacked">
+                  <img src="./fig1_libero_robustness_benchmark.png" alt="LIBERO-Spatial Robustness Benchmark" />
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- =================================================================
+               3. FOOTER BAR — REFERENCES & REAL LOCAL LOGOS
+               ================================================================= -->
+          <footer class="poster-footer">
+            <div class="footer-refs">
+              <strong>References:</strong> [1] Chen et al., PointACT (RSS'26) &nbsp;·&nbsp; [2] Wu et al., PTv3 (CVPR'24) &nbsp;·&nbsp; [3] Zhang et al., Concerto (2025) &nbsp;·&nbsp; [4] Liu et al., LIBERO (NeurIPS'23)
+            </div>
+
+            <div class="footer-inst">
+              <img class="logo-ens-ftr" src="./logo_ensps.png" alt="ENS Paris-Saclay" />
+              <div class="ftr-sep"></div>
+              <img class="logo-mva-ftr" src="./logo-mva.png" alt="Master MVA" />
+              <div class="ftr-sep"></div>
+              <div class="footer-inst-txt">Amine Meddeb — ENS Paris-Saclay · Master MVA</div>
+            </div>
+          </footer>
+
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Zoom & Print Guides Script -->
+  <script>
+    (function () {
+      const canvas = document.getElementById('poster-canvas');
+      const wrapper = document.getElementById('scaleWrapper');
+      const holder = document.getElementById('scaleHolder');
+      const zoomBtns = {
+        fit: document.getElementById('btn-fit'),
+        0.5: document.getElementById('btn-50'),
+        0.75: document.getElementById('btn-75'),
+        1: document.getElementById('btn-100')
+      };
+      let currentMode = 'fit';
+
+      function applyZoom(mode) {
+        currentMode = mode;
+        const baseW = canvas.offsetWidth || 3179;
+        const baseH = canvas.offsetHeight || 2245;
+        let scale = 1.0;
+
+        if (mode === 'fit') {
+          const availW = Math.max(320, window.innerWidth - 48);
+          const availH = Math.max(240, window.innerHeight - 90);
+          scale = Math.min(availW / baseW, availH / baseH, 1.0);
+        } else {
+          scale = Number(mode) || 1.0;
+        }
+
+        wrapper.style.transform = 'scale(' + scale + ')';
+        holder.style.width = Math.round(baseW * scale) + 'px';
+        holder.style.height = Math.round(baseH * scale) + 'px';
+
+        Object.keys(zoomBtns).forEach(function (k) {
+          if (zoomBtns[k]) {
+            zoomBtns[k].classList.toggle('active', String(k) === String(mode));
+          }
+        });
+      }
+      window.setZoom = applyZoom;
+
+      window.toggleGuides = function () {
+        const isOn = canvas.classList.toggle('show-guides');
+        const btn = document.getElementById('btn-guides');
+        if (btn) {
+          btn.classList.toggle('active-red', isOn);
+          btn.textContent = isOn ? 'Hide Print Guides' : 'Show Print Guides';
+        }
+      };
+
+      window.addEventListener('resize', function () {
+        if (currentMode === 'fit') applyZoom('fit');
+      });
+      window.addEventListener('load', function () {
+        applyZoom('fit');
+      });
+    })();
+  </script>
+</body>
+</html>

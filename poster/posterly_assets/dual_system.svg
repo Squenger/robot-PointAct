@@ -1,0 +1,67 @@
+<svg viewBox="0 0 860 138" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',Arial,sans-serif;">
+  <defs>
+    <marker id="a-mut" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#8C2D3B"/></marker>
+    <marker id="a-sl" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#475569"/></marker>
+    <marker id="a-tl" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#0E5A6A"/></marker>
+  </defs>
+
+  <!-- LEFT: MONOLITHIC 3D VLA -->
+  <rect x="4" y="4" width="386" height="130" rx="8" fill="#FAF6F6" stroke="#DFC5C9" stroke-width="1.6"/>
+  <text x="197" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#7A2431">Monolithic 3D VLA (EO1 + Point)</text>
+
+  <rect x="14" y="36" width="102" height="27" rx="5" fill="#FFFFFF" stroke="#B88E94" stroke-width="1.5"/>
+  <text x="65" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2A3A47">RGB + Text</text>
+
+  <rect x="14" y="69" width="102" height="27" rx="5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="65" y="87" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2A3A47">3D Points</text>
+
+  <line x1="116" y1="50" x2="146" y2="59" stroke="#8C2D3B" stroke-width="2" marker-end="url(#a-mut)"/>
+  <line x1="116" y1="82" x2="146" y2="73" stroke="#8C2D3B" stroke-width="2" marker-end="url(#a-mut)"/>
+
+  <rect x="150" y="36" width="134" height="60" rx="7" fill="#F5E6E8" stroke="#8C2D3B" stroke-width="1.8"/>
+  <text x="217" y="62" text-anchor="middle" font-size="15.5" font-weight="700" fill="#6D1E2A">Single VLM</text>
+  <text x="217" y="82" text-anchor="middle" font-size="12" font-weight="600" fill="#8C2D3B">Fine-Tuned All</text>
+
+  <line x1="284" y1="66" x2="310" y2="66" stroke="#8C2D3B" stroke-width="2" marker-end="url(#a-mut)"/>
+
+  <rect x="314" y="44" width="66" height="44" rx="6" fill="#FFFFFF" stroke="#B88E94" stroke-width="1.5"/>
+  <text x="347" y="71" text-anchor="middle" font-size="13" font-weight="700" fill="#6D1E2A">Actions</text>
+
+  <rect x="24" y="105" width="346" height="22" rx="4" fill="#8C2D3B"/>
+  <text x="197" y="120.5" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">✗ Disrupts 2D VLM Semantics · 18.6% RLBench</text>
+
+  <!-- CENTER VS -->
+  <circle cx="412" cy="69" r="15.5" fill="#1E293B"/>
+  <text x="412" y="73.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">VS</text>
+
+  <!-- RIGHT: POINTACT DUAL-SYSTEM -->
+  <rect x="434" y="4" width="422" height="130" rx="8" fill="#F2F8F9" stroke="#B5D3DA" stroke-width="1.8"/>
+  <text x="645" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#093D49">PointACT Dual-System (Frozen VLM + Action Expert)</text>
+
+  <rect x="444" y="36" width="84" height="27" rx="5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <text x="486" y="54" text-anchor="middle" font-size="12" font-weight="600" fill="#1E293B">RGB+Text</text>
+
+  <line x1="528" y1="49.5" x2="546" y2="49.5" stroke="#475569" stroke-width="2" marker-end="url(#a-sl)"/>
+
+  <rect x="550" y="32" width="102" height="37" rx="6" fill="#EEF2F6" stroke="#475569" stroke-width="1.8"/>
+  <text x="601" y="49" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">Frozen VLM</text>
+  <text x="601" y="63" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">0∇ Intact</text>
+
+  <rect x="444" y="72" width="120" height="25" rx="5" fill="#FFFFFF" stroke="#0E5A6A" stroke-width="1.5"/>
+  <text x="504" y="89" text-anchor="middle" font-size="12" font-weight="600" fill="#093D49">3D Point Cloud</text>
+
+  <line x1="652" y1="51" x2="674" y2="56" stroke="#475569" stroke-width="2" marker-end="url(#a-sl)"/>
+  <line x1="564" y1="84" x2="674" y2="80" stroke="#0E5A6A" stroke-width="2" marker-end="url(#a-tl)"/>
+
+  <rect x="678" y="34" width="102" height="62" rx="7" fill="#0E5A6A" stroke="#093D49" stroke-width="1.8"/>
+  <text x="729" y="61" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">3D Action</text>
+  <text x="729" y="79" text-anchor="middle" font-size="13.5" font-weight="700" fill="#D5E7EB">Expert</text>
+
+  <line x1="780" y1="65" x2="796" y2="65" stroke="#0E5A6A" stroke-width="2" marker-end="url(#a-tl)"/>
+
+  <rect x="799" y="43" width="50" height="44" rx="6" fill="#FFFFFF" stroke="#0E5A6A" stroke-width="1.6"/>
+  <text x="824" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#093D49">Act.</text>
+
+  <rect x="454" y="105" width="382" height="22" rx="4" fill="#0E5A6A"/>
+  <text x="645" y="120.5" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">✓ Preserves VLM + Multi-Scale 3D · 82.3% RLBench</text>
+</svg>

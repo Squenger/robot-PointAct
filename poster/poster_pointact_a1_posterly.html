@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<!-- DESIGN DIRECTION (Step 2.5, locked: Direction A — ENS Technical Monograph)
+  concept:        ENS technical monograph — clean Swiss-technical robotics sheet anchored in ENS Paris-Saclay petrol teal and forest emerald, crisp typographic hierarchy, flat airy surfaces, zero heavy header slabs
+  axis1 layout:   3-column asymmetric stage (33fr | 27.5fr | 39.5fr), center Architecture hero card
+  axis2 canvas:   cool light-grey paper (#F1F4F7), flat, full
+  axis3 palette:  dual-semantic sober; accent ENS Petrol Teal #0E5A6A (derived from logo_ensps.png), emph Forest Emerald #1B6B4F (my extensions ★M1–★M3 & results, echoing fig2)
+  axis4 type:     grotesque technical (Archivo display + Source Sans 3 body + IBM Plex Mono tags/numbers); vendored static woff2
+  axis5 density:  balanced-dense (A1 landscape 841x594mm)
+  axis6 card:     white surface, hairline border, subtle shadow, thin top accent bar (accent for Paper, emph for My Extensions)
+  axis7 heading:  compact mono number/tag chip + semibold sans title + subtle hairline underline rule
+  axis8 masthead: clean white masthead with top accent rule, centered title, balanced ENS & MVA logos left/right; minimal 1-line references footer (no repeated logos)
+  devices:        dual-semantic top-bar coding, benchmark KPI strip, winner-row table highlight
+  hero moment:    full-height sober 2-tone Center Architecture Blueprint linking ①–⑤ (Paper) and ★M1–★M3 (Extensions)
+  soft-clash notes: none tripped
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="posterly">
+<title>PointACT for 3D Robotic Manipulation — A1 Landscape Poster (Posterly)</title>
+
+<style>
+  /* =========================================================
+     VENDORED STATIC FONTS (zero Type-3 PDF glyphs, offline-safe)
+     ========================================================= */
+  @font-face {
+    font-family: "Archivo";
+    src: url("./posterly_assets/fonts/archivo-latin-400-normal.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "Archivo";
+    src: url("./posterly_assets/fonts/archivo-latin-600-normal.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "Archivo";
+    src: url("./posterly_assets/fonts/archivo-latin-600-normal.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "Source Sans 3";
+    src: url("./posterly_assets/fonts/source-sans-3-latin-400-normal.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "Source Sans 3";
+    src: url("./posterly_assets/fonts/source-sans-3-latin-600-normal.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "Source Sans 3";
+    src: url("./posterly_assets/fonts/source-sans-3-latin-600-normal.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "Source Serif 4";
+    src: url("./posterly_assets/fonts/source-serif-4-latin-600-normal.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "IBM Plex Mono";
+    src: url("./posterly_assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "IBM Plex Mono";
+    src: url("./posterly_assets/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "IBM Plex Mono";
+    src: url("./posterly_assets/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+  }
+
+  /* =========================================================
+     CANVAS — A1 Landscape (841mm × 594mm)
+     ========================================================= */
+  @page { size: 841mm 594mm; margin: 0; }
+
+  :root {
+    /* ===== DESIGN TOKENS ===== */
+
+    /* Primary Accent — ENS Petrol Teal (derived from logo_ensps.png, AA 7.5:1) */
+    --accent:         #0E5A6A;
+    --accent-deep:    #093D49;
+    --accent-light:   #EDF5F7;
+    --accent-soft:    #D5E7EB;
+    --accent-ink:     #FFFFFF;
+
+    /* Emphasis Register — Deep Forest Emerald (My Extensions ★M1–★M3 & Results, AA 6.3:1) */
+    --emph:           #1B6B4F;
+    --emph-deep:      #114835;
+    --emph-soft:      #E9F4EF;
+    --emph-border:    #B7DACB;
+    --emph-ink:       #FFFFFF;
+
+    /* Neutrals & Ink */
+    --text-primary:   #12202B;
+    --text-secondary: #3C4D5C;
+    --text-muted:     #5E7080;
+
+    /* Surfaces */
+    --bg-page:        #F1F4F7;
+    --bg-card:        #FFFFFF;
+    --bg-card-tint:   #F7F9FB;
+    --bg-emphasis:    var(--accent-light);
+    --bg-viewport:    #252C34;
+
+    /* Borders */
+    --border-soft:    #D4DDE5;
+    --border-subtle:  #E4EBF0;
+    --border-strong:  var(--accent);
+
+    /* Base unit: 1mm in print, 1.6px on screen */
+    --u: 1.6px;
+
+    /* Font-size scale (9 tokens calibrated for high-visibility A1 841x594mm) */
+    --fs-1: calc(3.3 * var(--u));   /*  9.4 pt — table footnote, micro badge */
+    --fs-2: calc(3.75 * var(--u));  /* 10.6 pt — captions, tags, footer      */
+    --fs-3: calc(4.2 * var(--u));   /* 11.9 pt — compact bullets, table      */
+    --fs-4: calc(4.6 * var(--u));   /* 13.0 pt — standard body bullets       */
+    --fs-5: calc(5.1 * var(--u));   /* 14.5 pt — sub-heads, formula, author  */
+    --fs-6: calc(5.7 * var(--u));   /* 16.2 pt — solution titles, M2/M3      */
+    --fs-7: calc(6.2 * var(--u));   /* 17.6 pt — section number badges       */
+    --fs-8: calc(8.0 * var(--u));   /* 22.7 pt — bold centered block titles  */
+    --fs-9: calc(12.0 * var(--u));  /* 34.0 pt — enlarged main poster title  */
+
+    /* Font stacks (declared in design_tokens.json) */
+    --font-sans:  "Source Sans 3", "Archivo", "Helvetica Neue", sans-serif;
+    --font-serif: "Source Serif 4", "Georgia", serif;
+    --font-mono:  "IBM Plex Mono", "Consolas", monospace;
+
+    /* Elevation, Radius, Figure Mount, Identity */
+    --shadow-screen: 0 0 60px rgba(0, 0, 0, 0.45);
+    --shadow-card:   0 calc(1.2 * var(--u)) calc(3.8 * var(--u)) rgba(14, 90, 106, 0.06);
+    --ps-mark-ink:   var(--accent-deep);
+    --rs:            1;
+    --fig-bg:        white;
+    --fig-frame:     var(--border-subtle);
+    /* ===== END DESIGN TOKENS ===== */
+  }
+
+  /* =========================================================
+     RESET + BASE DEFENSES
+     ========================================================= */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  p, li, dd, figcaption,
+  .body-text, .caption, .callout, .section-title,
+  .prob-desc, .sol-desc, .p1-txt, .m1-desc, .m23-desc, .ms-txt, .fig-note {
+    text-wrap: pretty;
+  }
+  .title { text-wrap: balance; }
+  .tt-none { text-transform: none; }
+
+  html, body {
+    background: var(--bg-viewport);
+    font-family: var(--font-sans);
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    font-weight: 600;
+    background: var(--bg-card-tint);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    padding: 0 calc(1 * var(--u));
+    border-radius: calc(1 * var(--u) * var(--rs));
+  }
+
+  .arrow-c {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .card--emph .arrow-c,
+  .limits-band .arrow-c,
+  .p1-synth .arrow-c {
+    color: var(--emph);
+  }
+  .bullet-list {
+    padding-left: calc(4.2 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.9 * var(--u));
+  }
+  .bullet-list li {
+    font-size: var(--fs-3);
+    line-height: 1.3;
+    color: var(--text-secondary);
+  }
+  .bullet-list li strong { color: var(--text-primary); font-weight: 700; }
+
+  /* =========================================================
+     POSTER ROOT (841mm × 594mm)
+     ========================================================= */
+  .poster {
+    width: calc(841 * var(--u));
+    height: calc(594 * var(--u));
+    background: var(--bg-page);
+    margin: 20px auto;
+    padding: calc(7.5 * var(--u)) calc(10 * var(--u)) calc(6.5 * var(--u));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    row-gap: calc(4.5 * var(--u));
+    box-shadow: var(--shadow-screen);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* =========================================================
+     HEADER (Clean white editorial band, top accent bar, balanced logos)
+     ========================================================= */
+  .header {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-top: calc(2.4 * var(--u)) solid var(--accent);
+    border-radius: calc(2.6 * var(--u) * var(--rs));
+    box-shadow: var(--shadow-card);
+    padding: calc(3.2 * var(--u)) calc(6 * var(--u));
+    display: grid;
+    grid-template-columns: calc(60 * var(--u)) minmax(50%, 1fr) calc(60 * var(--u));
+    align-items: center;
+    gap: calc(5 * var(--u));
+  }
+
+  .logo-slot {
+    justify-self: start;
+    display: flex;
+    align-items: center;
+  }
+  .right-block {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+  }
+  .logo-slot img {
+    height: calc(21.5 * var(--u));
+    width: auto;
+    max-width: calc(58 * var(--u));
+    object-fit: contain;
+    display: block;
+  }
+  .logo-slot.logo-wide img {
+    height: calc(15.5 * var(--u));
+    max-width: calc(58 * var(--u));
+  }
+
+  .title-block {
+    text-align: center;
+    min-width: 0;
+  }
+  .title {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: var(--fs-9);
+    line-height: 1.06;
+    letter-spacing: -0.028em;
+    color: var(--text-primary);
+  }
+  .title .accent { color: var(--accent); }
+  .subtitle {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: var(--fs-4);
+    color: var(--text-secondary);
+    margin-top: calc(1.2 * var(--u));
+    line-height: 1.2;
+  }
+  .authors-line {
+    font-family: var(--font-sans);
+    font-size: var(--fs-5);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-top: calc(1 * var(--u));
+    line-height: 1.15;
+  }
+  .authors-line .aff-sep {
+    color: var(--accent);
+    margin: 0 calc(2.2 * var(--u));
+  }
+
+  /* =========================================================
+     3-COLUMN ASYMMETRIC BODY GRID (NO overflow:hidden -> shadows intact)
+     ========================================================= */
+  .body-grid {
+    display: grid;
+    grid-template-columns: 31.8fr 29.2fr 39.0fr;
+    column-gap: calc(6 * var(--u));
+    min-height: 0;
+    align-items: start;
+  }
+
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: calc(5.2 * var(--u));
+    min-width: 0;
+  }
+
+  /* =========================================================
+     CARDS — SOBER WHITE SURFACES, HAIRLINE BORDER, TOP ACCENT RULE
+     ========================================================= */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-top: calc(1.8 * var(--u)) solid var(--accent);
+    border-radius: calc(2.4 * var(--u) * var(--rs));
+    box-shadow: var(--shadow-card);
+    padding: calc(4.0 * var(--u)) calc(5 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(3.1 * var(--u));
+    min-width: 0;
+  }
+  .card.card--emph {
+    border-color: var(--emph-border);
+    border-top-color: var(--emph);
+  }
+  .card.card--compact {
+    padding: calc(2.85 * var(--u)) calc(4.6 * var(--u));
+    gap: calc(2.2 * var(--u));
+  }
+
+  /* =========================================================
+     SECTION HEADING JOINT — LARGE CENTERED TITLES + BOLD READING-PATH NUMBERS
+     ========================================================= */
+  .section-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: calc(3.2 * var(--u));
+    padding-bottom: calc(2 * var(--u));
+    border-bottom: calc(0.55 * var(--u)) solid var(--accent-soft);
+    font-family: var(--font-sans);
+    font-size: var(--fs-8);
+    font-weight: 700;
+    line-height: 1.04;
+    color: var(--accent-deep);
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
+  }
+  .card--emph .section-title {
+    color: var(--emph-deep);
+    border-bottom-color: var(--emph-border);
+  }
+  .section-title .num {
+    font-family: var(--font-mono);
+    font-size: var(--fs-7);
+    font-weight: 700;
+    background: var(--accent);
+    color: var(--accent-ink);
+    padding: calc(0.8 * var(--u)) calc(2.6 * var(--u));
+    border-radius: calc(1.5 * var(--u) * var(--rs));
+    line-height: 1.02;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .card--emph .section-title .num {
+    background: var(--emph);
+    color: var(--emph-ink);
+  }
+  .section-title .st-text {
+    min-width: 0;
+  }
+  .hero .section-title {
+    font-size: var(--fs-8);
+    padding-bottom: calc(1.8 * var(--u));
+  }
+
+  /* =========================================================
+     SHARED BODY TYPOGRAPHY & FIGURES
+     ========================================================= */
+  .body-text {
+    font-size: var(--fs-4);
+    line-height: 1.34;
+    color: var(--text-secondary);
+  }
+  .body-text strong { color: var(--text-primary); font-weight: 700; }
+
+  .diagram-box {
+    display: flex;
+    justify-content: center;
+  }
+  .diagram-box img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(1.4 * var(--u));
+  }
+  .figure img {
+    display: block;
+    height: auto;
+    background: var(--fig-bg);
+    border: 1px solid var(--fig-frame);
+    border-radius: calc(1.6 * var(--u) * var(--rs));
+  }
+  .figure--plain img {
+    border: none;
+    background: transparent;
+  }
+  .caption {
+    width: 100%;
+    font-size: var(--fs-2);
+    line-height: 1.3;
+    color: var(--text-secondary);
+  }
+  .caption strong { color: var(--accent-deep); font-weight: 700; }
+  .card--emph .caption strong { color: var(--emph-deep); }
+
+  /* =========================================================
+     COL 1 — PROBLEM ITEMS (Clean left-rule stack, zero nested boxes)
+     ========================================================= */
+  .prob-list {
+    display: flex;
+    flex-direction: column;
+    gap: calc(2.9 * var(--u));
+  }
+  .prob-item {
+    border-left: calc(1.4 * var(--u)) solid var(--accent);
+    padding: calc(0.8 * var(--u)) 0 calc(0.8 * var(--u)) calc(3.2 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.6 * var(--u));
+  }
+  .prob-head {
+    font-size: var(--fs-5);
+    font-weight: 700;
+    color: var(--accent-deep);
+    line-height: 1.14;
+  }
+  .prob-desc {
+    font-size: var(--fs-4);
+    line-height: 1.3;
+    color: var(--text-secondary);
+  }
+  .prob-desc strong { color: var(--text-primary); font-weight: 700; }
+  .prob-desc em { color: var(--accent-deep); font-style: italic; font-weight: 600; }
+
+  /* =========================================================
+     COL 1 — POINTACT SOLUTION (Clean hairline-separated numbered rows)
+     ========================================================= */
+  .sol-list {
+    display: flex;
+    flex-direction: column;
+    gap: calc(3.7 * var(--u));
+  }
+  .sol-row {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(2.8 * var(--u));
+    padding-bottom: calc(3.5 * var(--u));
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .sol-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .sol-badge {
+    width: calc(7.6 * var(--u));
+    height: calc(7.6 * var(--u));
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-mono);
+    font-size: var(--fs-4);
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: calc(0.3 * var(--u));
+  }
+  .sol-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(1.2 * var(--u));
+  }
+  .sol-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: calc(2 * var(--u));
+  }
+  .sol-title {
+    font-size: var(--fs-6);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+  }
+  .sol-chip {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2);
+    font-weight: 600;
+    color: var(--accent-deep);
+    background: var(--accent-light);
+    border: 1px solid var(--accent-soft);
+    padding: calc(0.3 * var(--u)) calc(1.8 * var(--u));
+    border-radius: calc(1.2 * var(--u) * var(--rs));
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .sol-desc {
+    font-size: var(--fs-4);
+    line-height: 1.32;
+    color: var(--text-secondary);
+  }
+  .sol-desc strong { color: var(--text-primary); font-weight: 700; }
+  .sol-desc em { color: var(--accent-deep); font-style: italic; font-weight: 600; }
+
+  .sol-fig {
+    margin-top: calc(0.9 * var(--u));
+    background: var(--bg-card-tint);
+    border: 1px solid var(--border-subtle);
+    border-radius: calc(1.8 * var(--u) * var(--rs));
+    padding: calc(1.9 * var(--u)) calc(2.2 * var(--u));
+  }
+  .sol-fig img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .sol-fig-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: calc(1 * var(--u));
+    padding-bottom: calc(0.6 * var(--u));
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .sol-fig-title {
+    font-size: var(--fs-3);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .stage-dims {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: calc(1.2 * var(--u));
+    margin-top: calc(1.1 * var(--u));
+    padding-top: calc(0.9 * var(--u));
+    border-top: 1px solid var(--border-subtle);
+  }
+  .sd-item {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: var(--fs-1);
+    font-weight: 700;
+    color: var(--accent-deep);
+    background: var(--accent-light);
+    border-radius: calc(1 * var(--u) * var(--rs));
+    padding: calc(0.45 * var(--u)) calc(0.6 * var(--u));
+    white-space: nowrap;
+  }
+  .p1-obj {
+    font-size: var(--fs-3);
+    line-height: 1.3;
+    color: var(--text-secondary);
+    border-left: calc(1.4 * var(--u)) solid var(--accent);
+    padding: calc(0.5 * var(--u)) 0 calc(0.5 * var(--u)) calc(2.8 * var(--u));
+  }
+  .p1-obj strong { color: var(--accent-deep); font-weight: 700; }
+
+  /* =========================================================
+     COL 1 — BENCHMARKS & LIMITATIONS BRIDGE CARD
+     ========================================================= */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: calc(2 * var(--u));
+  }
+  .kpi-tile {
+    background: var(--accent-light);
+    border: 1px solid var(--accent-soft);
+    border-radius: calc(1.5 * var(--u) * var(--rs));
+    padding: calc(2.65 * var(--u)) calc(1.6 * var(--u));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .kpi-val {
+    font-family: var(--font-mono);
+    font-size: var(--fs-5);
+    font-weight: 700;
+    color: var(--accent-deep);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .kpi-lbl {
+    font-size: var(--fs-1);
+    font-weight: 600;
+    color: var(--text-secondary);
+    line-height: 1.15;
+    margin-top: calc(0.4 * var(--u));
+  }
+  .limits-band {
+    background: var(--emph-soft);
+    border-left: calc(1.6 * var(--u)) solid var(--emph);
+    border-radius: 0 calc(1.6 * var(--u) * var(--rs)) calc(1.6 * var(--u) * var(--rs)) 0;
+    padding: calc(3.35 * var(--u)) calc(3.2 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(1.1 * var(--u));
+  }
+  .limits-lead {
+    font-size: var(--fs-4);
+    font-weight: 700;
+    color: var(--emph-deep);
+    line-height: 1.2;
+  }
+  .ms-txt {
+    font-size: var(--fs-3);
+    line-height: 1.32;
+    color: var(--text-secondary);
+  }
+  .ms-txt strong { color: var(--text-primary); font-weight: 700; }
+  .ms-txt em { color: var(--emph-deep); font-style: italic; font-weight: 600; }
+
+  /* =========================================================
+     COL 2 — HERO ARCHITECTURE BLUEPRINT
+     ========================================================= */
+  .hero {
+    background: var(--bg-card);
+    border: 1px solid var(--accent);
+    border-top: calc(2.4 * var(--u)) solid var(--accent);
+    border-radius: calc(2.4 * var(--u) * var(--rs));
+    box-shadow: var(--shadow-card);
+    padding: calc(2.6 * var(--u)) calc(3.8 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(1.4 * var(--u));
+    min-width: 0;
+  }
+  .hero .section-title {
+    font-size: var(--fs-8);
+    padding-bottom: calc(1.3 * var(--u));
+  }
+  .hero-stage {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero-stage img {
+    display: block;
+    width: 99.4%;
+    height: auto;
+  }
+
+  /* =========================================================
+     COL 3 — PHASE 1 TEST-TIME RECOVERY (Clean structured layout, zero yellow boxes)
+     ========================================================= */
+  .p1-intro {
+    background: var(--bg-card-tint);
+    border: 1px solid var(--border-subtle);
+    border-radius: calc(1.6 * var(--u) * var(--rs));
+    padding: calc(1.8 * var(--u)) calc(2.8 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.8 * var(--u));
+  }
+  .p1-subhead {
+    font-size: var(--fs-4);
+    font-weight: 700;
+    color: var(--accent-deep);
+    line-height: 1.16;
+  }
+  .p1-txt {
+    font-size: var(--fs-3);
+    line-height: 1.34;
+    color: var(--text-secondary);
+  }
+  .p1-txt strong { color: var(--text-primary); font-weight: 700; }
+
+  .p1-two {
+    display: grid;
+    grid-template-columns: 56fr 44fr;
+    gap: calc(3.8 * var(--u));
+    align-items: start;
+  }
+  .p1-two .track {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(1.1 * var(--u));
+  }
+  .p1-two .track + .track {
+    border-left: 1px solid var(--border-subtle);
+    padding-left: calc(3.6 * var(--u));
+  }
+  .p1-list {
+    padding-left: calc(4 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(1 * var(--u));
+  }
+  .p1-list li {
+    font-size: var(--fs-3);
+    line-height: 1.32;
+    color: var(--text-secondary);
+  }
+  .p1-list li strong { color: var(--text-primary); font-weight: 700; }
+
+  .p1-synth {
+    background: var(--emph-soft);
+    border-left: calc(1.6 * var(--u)) solid var(--emph);
+    border-radius: 0 calc(1.6 * var(--u) * var(--rs)) calc(1.6 * var(--u) * var(--rs)) 0;
+    padding: calc(1.8 * var(--u)) calc(2.8 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.7 * var(--u));
+  }
+  .p1-synth .p1-subhead { color: var(--emph-deep); }
+
+  /* =========================================================
+     COL 3 — ★M1 WINDOW LANGUAGE POOLING
+     ========================================================= */
+  .m1-top {
+    display: grid;
+    grid-template-columns: 60fr 40fr;
+    gap: calc(3.0 * var(--u));
+    align-items: center;
+  }
+  .formula-box {
+    background: var(--emph-soft);
+    border: 1px solid var(--emph-border);
+    border-left: calc(1.6 * var(--u)) solid var(--emph);
+    border-radius: 0 calc(1.6 * var(--u) * var(--rs)) calc(1.6 * var(--u) * var(--rs)) 0;
+    padding: calc(1.3 * var(--u)) calc(2.2 * var(--u));
+    font-family: var(--font-mono);
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.55 * var(--u));
+  }
+  .sf-old {
+    font-size: var(--fs-2);
+    font-weight: 600;
+    color: var(--text-muted);
+    text-decoration: line-through;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .sf-new {
+    font-size: var(--fs-4);
+    font-weight: 700;
+    color: var(--emph-deep);
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .sf-sub {
+    font-size: var(--fs-1);
+    font-weight: 600;
+    color: var(--text-secondary);
+    line-height: 1.24;
+  }
+  sub, sup {
+    font-size: 0.72em;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+  sup { top: -0.4em; }
+  sub { bottom: -0.22em; }
+  .m1-desc {
+    font-size: var(--fs-3);
+    line-height: 1.3;
+    color: var(--text-secondary);
+  }
+  .m1-desc strong { color: var(--text-primary); font-weight: 700; }
+
+  .m1-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(3.4 * var(--u));
+    align-items: start;
+  }
+  .m1-duo .track {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(1.1 * var(--u));
+  }
+  .m1-duo .track + .track {
+    border-left: 1px solid var(--border-subtle);
+    padding-left: calc(3.2 * var(--u));
+  }
+  .m1-duo img {
+    display: block;
+    height: auto;
+  }
+  .fig-note {
+    width: 100%;
+    font-size: var(--fs-2);
+    line-height: 1.26;
+    color: var(--text-secondary);
+    background: var(--bg-card-tint);
+    border-left: calc(1.2 * var(--u)) solid var(--emph);
+    padding: calc(0.9 * var(--u)) calc(2 * var(--u));
+    border-radius: 0 calc(1.2 * var(--u) * var(--rs)) calc(1.2 * var(--u) * var(--rs)) 0;
+  }
+  .fig-note strong { color: var(--text-primary); font-weight: 700; }
+
+  .m1-temporal {
+    border-top: 1px solid var(--border-subtle);
+    padding-top: calc(1.3 * var(--u));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(1.1 * var(--u));
+  }
+  .m1-hm-sub {
+    width: 100%;
+    font-size: var(--fs-2);
+    line-height: 1.26;
+    color: var(--text-secondary);
+  }
+  .m1-hm-sub strong { color: var(--emph-deep); font-weight: 700; }
+  .m1-temporal img {
+    display: block;
+    height: auto;
+  }
+
+  /* =========================================================
+     COL 3 — ★M2 & ★M3 PAIRED EXTENSION CARD (Unified Forest Emerald register)
+     ========================================================= */
+  .m23-grid {
+    display: grid;
+    grid-template-columns: 52fr 48fr;
+    gap: calc(4.2 * var(--u));
+    align-items: start;
+  }
+  .m23-grid .track {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(1.4 * var(--u));
+  }
+  .m23-grid .track + .track {
+    border-left: 1px solid var(--emph-border);
+    padding-left: calc(4 * var(--u));
+  }
+  .m23-head {
+    display: flex;
+    align-items: center;
+    gap: calc(2.2 * var(--u));
+  }
+  .m23-tag {
+    font-family: var(--font-mono);
+    font-size: var(--fs-3);
+    font-weight: 700;
+    background: var(--emph);
+    color: var(--emph-ink);
+    padding: calc(0.6 * var(--u)) calc(2 * var(--u));
+    border-radius: calc(1.2 * var(--u) * var(--rs));
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .m23-title {
+    font-size: var(--fs-6);
+    font-weight: 700;
+    color: var(--emph-deep);
+    line-height: 1.1;
+  }
+  .m23-desc {
+    font-size: var(--fs-2);
+    line-height: 1.28;
+    color: var(--text-secondary);
+  }
+  .m23-desc strong { color: var(--text-primary); font-weight: 700; }
+
+  /* =========================================================
+     COL 3 — MY RESULTS TABLE + FIGURE 1
+     ========================================================= */
+  table.result-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-sans);
+    font-size: var(--fs-2);
+  }
+  table.result-table thead th {
+    text-align: left;
+    font-weight: 700;
+    color: var(--text-primary);
+    background: var(--bg-card-tint);
+    padding: calc(1.15 * var(--u)) calc(1.5 * var(--u));
+    border-top: calc(0.7 * var(--u)) solid var(--accent-deep);
+    border-bottom: calc(0.45 * var(--u)) solid var(--accent-deep);
+    white-space: nowrap;
+  }
+  table.result-table tbody td {
+    padding: calc(1.15 * var(--u)) calc(1.5 * var(--u));
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    line-height: 1.16;
+    white-space: nowrap;
+  }
+  table.result-table tbody tr:last-child td {
+    border-bottom: calc(0.7 * var(--u)) solid var(--emph-deep);
+  }
+  table.result-table tbody tr.recovery td {
+    background: var(--bg-card-tint);
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  table.result-table tbody tr.ours td {
+    background: var(--emph-soft);
+    color: var(--emph-deep);
+    font-weight: 700;
+    border-top: calc(0.5 * var(--u)) solid var(--emph);
+  }
+  table.result-table .num {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+  table.result-table tr.ours .num {
+    font-weight: 700;
+    color: var(--emph-deep);
+  }
+  .table-note {
+    font-size: var(--fs-1);
+    line-height: 1.25;
+    color: var(--text-muted);
+  }
+
+  .results-fig {
+    border-top: 1px solid var(--border-subtle);
+    padding-top: calc(1.1 * var(--u));
+    display: flex;
+    justify-content: center;
+  }
+  .results-fig img {
+    display: block;
+    height: auto;
+  }
+
+  /* =========================================================
+     FOOTER (Minimal 1-line references + author; NO repeated logos)
+     ========================================================= */
+  .footer {
+    border-top: 1px solid var(--border-soft);
+    padding-top: calc(2.4 * var(--u));
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: calc(8 * var(--u));
+    font-family: var(--font-sans);
+    font-size: var(--fs-2);
+    color: var(--text-muted);
+  }
+  .footer .refs strong {
+    color: var(--accent-deep);
+    font-weight: 700;
+  }
+  .footer .method-name {
+    color: var(--text-primary);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* =========================================================
+     POSTERLY IDENTITY MARKS (identity-v1)
+     ========================================================= */
+  .ps-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .corner-sig {
+    position: absolute;
+    right: calc(3.2 * var(--u));
+    bottom: calc(2.4 * var(--u));
+    width: calc(4.8 * var(--u));
+    height: calc(4.8 * var(--u));
+    color: var(--ps-mark-ink);
+    opacity: 0.45;
+    pointer-events: none;
+    user-select: none;
+  }
+  .corner-sig svg { display: block; width: 100%; height: 100%; }
+  [data-ps-mark="woven"] {
+    display: inline-block;
+    width: 0.82em;
+    height: 0.82em;
+    vertical-align: -0.14em;
+    line-height: 0;
+    margin-right: calc(0.8 * var(--u));
+  }
+  [data-ps-mark="woven"] svg { display: block; width: 100%; height: 100%; }
+
+  /* =========================================================
+     UTILITY CLASSES (defined LAST so source order wins)
+     ========================================================= */
+  .w-60  { width: 60%; }
+  .w-65  { width: 65%; }
+  .w-70  { width: 70%; }
+  .w-75  { width: 75%; }
+  .w-78  { width: 78%; }
+  .w-80  { width: 80%; }
+  .w-85  { width: 85%; }
+  .w-90  { width: 90%; }
+  .w-95  { width: 95%; }
+  .w-100 { width: 100%; }
+  .nowrap { white-space: nowrap; }
+
+  /* =========================================================
+     PRINT OVERRIDE — KEEP LAST
+     ========================================================= */
+  @media print {
+    html, body { background: white; margin: 0; padding: 0; }
+    .poster {
+      margin: 0;
+      box-shadow: none;
+      width: 841mm;
+      height: 594mm;
+      page-break-after: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    :root { --u: 1mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="poster" data-measure-role="poster"
+     data-posterly-contract="identity-v1" data-ps-identity="on">
+
+  <!-- Identity sprite -->
+  <svg class="ps-sprite" data-color-exempt="logo" aria-hidden="true"><defs>
+    <symbol id="psReg" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="25" fill="none" stroke="currentColor" stroke-width="8"/>
+      <line x1="50" y1="7" x2="50" y2="93" stroke="currentColor" stroke-width="8"/>
+      <line x1="7" y1="50" x2="93" y2="50" stroke="currentColor" stroke-width="8"/>
+    </symbol>
+  </defs></svg>
+
+  <!-- =========================== HEADER =========================== -->
+  <header class="header" data-measure-role="header">
+    <div class="logo-slot">
+      <img data-color-exempt="logo" src="./logo_ensps.png" alt="ENS Paris-Saclay">
+    </div>
+
+    <div class="title-block">
+      <h1 class="title">
+        PointACT for 3D Robotic Manipulation: <span class="accent">Multi-Scale Interaction &amp; Language-Guided Pooling</span>
+      </h1>
+      <div class="subtitle">Critical Analysis &amp; Extensions of PointACT (Shizhe Chen, Paul Pacaud, Cordelia Schmid — Inria, ENS, CNRS, PSL)</div>
+      <div class="authors-line">
+        Amine Meddeb<span class="aff-sep">&middot;</span>Master MVA, ENS Paris-Saclay<span class="aff-sep">&middot;</span>Robotics Course
+      </div>
+    </div>
+
+    <div class="right-block">
+      <div class="logo-slot logo-wide">
+        <img data-color-exempt="logo" src="./logo-mva.png" alt="Master MVA">
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================ BODY ============================ -->
+  <div class="body-grid" data-measure-role="body">
+
+    <!-- ============ COLUMN 1: ORIGINAL PAPER (POINTACT) ============ -->
+    <section class="column" data-measure-role="column">
+
+      <!-- 01 CONTEXT -->
+      <div class="card" data-measure-role="card">
+        <div class="section-title">
+          <span class="num">01</span>
+          <span class="st-text">Context</span>
+        </div>
+        <p class="body-text">
+          <strong>Vision–Language–Action (VLA):</strong> pretrained VLMs map text commands + RGB images <span class="arrow-c">&rarr;</span> direct physical robot actions.
+        </p>
+        <div class="diagram-box">
+          <img src="./posterly_assets/ctx_vla.svg" alt="Vision-Language-Action pipeline schematic" class="w-100">
+        </div>
+      </div>
+
+      <!-- 02 PROBLEM -->
+      <div class="card" data-measure-role="card">
+        <div class="section-title">
+          <span class="num">02</span>
+          <span class="st-text">Problem</span>
+        </div>
+        <div class="prob-list">
+          <div class="prob-item">
+            <div class="prob-head">2D-Only VLAs Lack Explicit 3D Geometry</div>
+            <div class="prob-desc">RGB-only inputs leave depth <em>“ambiguous &amp; unreliable”</em> <span class="arrow-c">&rarr;</span> weak 3D reasoning and viewpoint invariance.</div>
+          </div>
+          <div class="prob-item">
+            <div class="prob-head">Monolithic 3D Injection Disrupts Pretrained VLMs</div>
+            <div class="prob-desc">Feeding 3D points into a unified VLM breaks 2D alignment <span class="arrow-c">&rarr;</span> <strong>EO1 drops 73.2% &rarr; 18.6%</strong> on RLBench (Tab. III).</div>
+          </div>
+          <div class="prob-item">
+            <div class="prob-head">Coarse Dual-System Fusion Loses Local Detail</div>
+            <div class="prob-desc">Final-layer 3D fusion (<strong>GR00T+Point: 69.7%</strong>) loses grasp detail; naive multi-scale cross-attention concat drops further to <strong>65.6%</strong> (vs. <strong>82.3%</strong> PointACT, Tab. IV).</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 03 POINTACT SOLUTION -->
+      <div class="card" data-measure-role="card">
+        <div class="section-title">
+          <span class="num">03</span>
+          <span class="st-text">PointACT Solution</span>
+        </div>
+        <div class="sol-list">
+
+          <div class="sol-row">
+            <span class="sol-badge">1</span>
+            <div class="sol-body">
+              <div class="sol-top">
+                <div class="sol-title">Frozen VLM Backbone + 3D Action Expert</div>
+                <span class="sol-chip">Qwen2.5-VL-3B · 0∇</span>
+              </div>
+              <div class="sol-desc"><strong>Frozen VLM</strong> keeps 2D semantics intact <span class="arrow-c">&rarr;</span> guides <strong>3D Action Expert</strong> (~300M); 2D RGB stays vital (<strong>97.4% &rarr; 94.2%</strong>).</div>
+              <div class="sol-fig">
+                <img src="./posterly_assets/dual_system.svg" alt="Monolithic 3D VLA vs PointACT Dual-System schematic" class="w-100">
+              </div>
+            </div>
+          </div>
+
+          <div class="sol-row">
+            <span class="sol-badge">2</span>
+            <div class="sol-body">
+              <div class="sol-top">
+                <div class="sol-title">Multi-Scale 3D Action Expert (PTv3) [2]</div>
+                <span class="sol-chip">5 Stages · 4096 &rarr; 16 pts</span>
+              </div>
+              <div class="sol-desc">1 cm voxel hierarchy across <strong>5 scales</strong> (grasp <span class="arrow-c">&rarr;</span> layout); <strong>Concerto</strong> [3] 3D pretraining <span class="arrow-c">&rarr;</span> <strong>97.4%</strong> vs. <strong>93.2%</strong> scratch.</div>
+              <div class="sol-fig">
+                <div class="sol-fig-hdr">
+                  <span class="sol-fig-title">Multi-Scale 3D Window Pyramid (4096 pts &rarr; Coarse)</span>
+                  <span class="sol-chip">5 Stages · 24 Layers</span>
+                </div>
+                <img src="./fig6_ptv3_window_pyramid.png" alt="PTv3 Multi-Scale 3D Window Pyramid" class="w-100">
+                <div class="stage-dims">
+                  <span class="sd-item">S0: 3L · D=64</span>
+                  <span class="sd-item">S1: 3L · D=128</span>
+                  <span class="sd-item">S2: 3L · D=256</span>
+                  <span class="sd-item">S3: 12L · D=512</span>
+                  <span class="sd-item">S4: 3L · D=768</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sol-row">
+            <span class="sol-badge">3</span>
+            <div class="sol-body">
+              <div class="sol-top">
+                <div class="sol-title">Bottleneck Window Self-Attention (BWSA)</div>
+                <span class="sol-chip">Linear O(N) · Eq. (2–4)</span>
+              </div>
+              <div class="sol-desc">Broadcasts action tokens into <strong>K</strong> disjoint 3D windows <span class="arrow-c">&rarr;</span> local fusion in <strong>O(N)</strong> <span class="arrow-c">&rarr;</span> uniform mean <strong>(1/K) &Sigma; X̂<sub>k,a</sub></strong>.</div>
+              <div class="sol-fig">
+                <img src="./posterly_assets/bwsa_flow.svg" alt="Bottleneck Window Self-Attention flow schematic" class="w-100">
+              </div>
+            </div>
+          </div>
+
+          <div class="sol-row">
+            <span class="sol-badge">4</span>
+            <div class="sol-body">
+              <div class="sol-top">
+                <div class="sol-title">Dual-Stream FFNs &amp; VLM Cross-Attention</div>
+                <span class="sol-chip">Q=Act · K,V=VLM · Eq. (5)</span>
+              </div>
+              <div class="sol-desc"><strong>Distinct FFNs</strong> per stream <span class="arrow-c">&rarr;</span> zero interference; per-scale <strong>VLM cross-attention</strong> injects visual–linguistic semantics.</div>
+            </div>
+          </div>
+
+          <div class="sol-row">
+            <span class="sol-badge">5</span>
+            <div class="sol-body">
+              <div class="sol-top">
+                <div class="sol-title">Task-Adaptive Action Heads (~300M Expert)</div>
+                <span class="sol-chip">L2 Reg. · Keypoint Cls.</span>
+              </div>
+              <div class="sol-desc"><strong>LIBERO [4]:</strong> MLP + <strong>L2 regression</strong> (<em>faster than diffusion</em>) predicts <code>H=16</code> action chunks, executes <code>k=8</code> open-loop. <strong>RLBench:</strong> 3D keypoint cls. at <strong>6.7 Hz</strong> (vs. 3.8 Hz).</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 04 PAPER BENCHMARKS & REMAINING LIMITATIONS -->
+      <div class="card" data-measure-role="card">
+        <div class="section-title">
+          <span class="num">04</span>
+          <span class="st-text">Paper Benchmarks</span>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi-tile"><div class="kpi-val nowrap">97.4%</div><div class="kpi-lbl">LIBERO-Spatial</div></div>
+          <div class="kpi-tile"><div class="kpi-val nowrap">96.0%</div><div class="kpi-lbl">LIBERO Avg.</div></div>
+          <div class="kpi-tile"><div class="kpi-val nowrap">82.3%</div><div class="kpi-lbl">RLBench-10</div></div>
+          <div class="kpi-tile"><div class="kpi-val nowrap">6.7 Hz</div><div class="kpi-lbl">Control Freq.</div></div>
+        </div>
+        <div class="ms-txt">
+          Beats <strong>EO1+Point (18.6%)</strong> &amp; <strong>GR00T+Point (69.7%)</strong> by <strong>+10%</strong> on RLBench-10 (~300M params vs. 3.8 Hz EO1), transferring to real robots (<code>SO&#8209;100</code>: <strong>9/10</strong> vs. 2/10 &pi;<sub>0</sub>; <code>UR5</code>) [1].
+        </div>
+        <div class="limits-band">
+          <div class="limits-lead">Remaining limitations <span class="arrow-c">&rarr;</span> extensions:</div>
+          <ul class="bullet-list">
+            <li><strong>No reactive recovery</strong> under object shifts or missed grasps (open-loop deadlocks) <span class="arrow-c">&rarr;</span> <strong>Test-Time Recovery (05)</strong>.</li>
+            <li><strong>Partial-view occlusion &amp; noisy 3D scans</strong> <span class="arrow-c">&rarr;</span> <strong>★M3</strong>.</li>
+            <li><strong>Blind uniform <code>1/K</code> pooling</strong> (clutter dilution) &amp; <strong>VLM-blind 3D points</strong> <span class="arrow-c">&rarr;</span> <strong>★M1 &amp; ★M2</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============ COLUMN 2: CENTER HERO ARCHITECTURE ============ -->
+    <section class="hero" data-measure-role="hero">
+      <div class="section-title">
+        <span class="st-text">Architecture</span>
+      </div>
+      <div class="hero-stage">
+        <img src="./posterly_assets/arch_blueprint.svg" alt="PointACT Architecture with Extensions M1, M2, M3">
+      </div>
+    </section>
+
+    <!-- ============ COLUMN 3: EXTENSIONS & RESULTS ============ -->
+    <section class="column" data-measure-role="column">
+
+      <!-- 05: TEST-TIME RECOVERY -->
+      <div class="card card--compact" data-measure-role="card">
+        <div class="section-title">
+          <span class="num">05</span>
+          <span class="st-text">Test-Time Recovery</span>
+        </div>
+
+        <div class="p1-obj">
+          <strong>Objective:</strong> evaluate how PointACT reacts to environment perturbations and identify strategies to improve robustness.
+        </div>
+
+        <div class="p1-intro">
+          <div class="p1-subhead">1. Custom MuJoCo Perturbation Suite (LIBERO-Spatial · 10 tasks, Seed 7, H=16 / k=8 open-loop)</div>
+          <div class="p1-txt">
+            <strong>Object Shift:</strong> mid-approach target shift of <strong>3.5 cm</strong> during trajectory execution &middot; <strong>Action Noise:</strong> Gaussian noise (<strong>&sigma;=0.85</strong> over 6 consecutive steps) &middot; <strong>Combined:</strong> simultaneous mid-approach shift (3.5 cm) + noise (&sigma;=0.60). Baseline (<code>k=8</code>, 500 ep./regime): <strong>93.6% &rarr; 67.4% / 81.6% / 65.8%</strong> (Mean <strong>77.1%</strong>).
+          </div>
+        </div>
+
+        <div class="p1-two">
+          <div class="track">
+            <div class="p1-subhead">2. Adaptive Horizon Monitor</div>
+            <ul class="p1-list">
+              <li><strong>3D Depth Surprise:</strong> point-cloud spike <span class="arrow-c">&rarr;</span> shortens horizon (<code>k=8 &rarr; 3/1</code>) to re-plan.</li>
+              <li><strong>Motion Stall / Deviation:</strong> stalled arm <span class="arrow-c">&rarr;</span> early policy re-query.</li>
+              <li><strong>Gripper Transition:</strong> tracks open/close switches while ignoring jitter.</li>
+            </ul>
+          </div>
+          <div class="track">
+            <div class="p1-subhead">3. Empty-Grasp Backtrack Controller</div>
+            <ul class="p1-list">
+              <li><strong>Failure Trigger:</strong> gripper closes on empty air <span class="arrow-c">&rarr;</span> OOD deadlock state.</li>
+              <li><strong>Recovery Sequence:</strong> reopen fingers <span class="arrow-c">&rarr;</span> retract back &amp; up to in-distribution pre-grasp pose <span class="arrow-c">&rarr;</span> re-query PointACT.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="p1-synth">
+          <div class="p1-subhead">4. Findings</div>
+          <div class="p1-txt">
+            <strong>Obj. Shift: 70.0%</strong> (<strong>+6.0 pts</strong> on matched 100-ep. subset: 64&rarr;70%; <strong>+2.6 pts</strong> vs. 500-ep. baseline 67.4%) at <strong>6&times; fewer calls</strong> vs. <code>k=1</code> (~25 vs. ~150). However, noisy triggers cause false-positive backtracks under Action Noise/Combined (<strong>Nom. 90.0%</strong>, <strong>Noise 80.0%</strong>, <strong>Comb. 54.0%</strong>, Mean <strong>73.5%</strong>) <span class="arrow-c">&rarr;</span> motivates learned <strong>3D–language grounding</strong>.
+          </div>
+        </div>
+      </div>
+
+      <!-- 06: ★M1 WINDOW LANGUAGE POOLING -->
+      <div class="card card--emph card--compact" data-measure-role="card">
+        <div class="section-title">
+          <span class="num">06 · ★M1</span>
+          <span class="st-text">Window Language Pooling</span>
+        </div>
+
+        <div class="m1-top">
+          <div class="formula-box">
+            <span class="sf-old">Baseline: Ẑ<sub>a</sub> = (1/K) &Sigma; X̂<sub>k,a</sub></span>
+            <span class="sf-new">LangPool: Ẑ<sub>a</sub> = &Sigma;<sub>k=1..K</sub> &alpha;<sub>k</sub> X̂<sub>k,a</sub></span>
+            <span class="sf-sub">&alpha;<sub>k</sub>=Softmax<sub>k</sub>(q<sub>vlm</sub><sup>&top;</sup>k<sub>k</sub>/&radic;d<sub>p</sub>), q<sub>vlm</sub>=W<sub>Q</sub>&middot;Mean(Z<sub>vlm</sub>), k<sub>k</sub>=W<sub>K</sub>&middot;Mean<sub>17</sub>(X̂<sub>k,a</sub>) (16 queries+1 state)</span>
+          </div>
+          <p class="m1-desc">
+            Replaces uniform <code>1/K</code> averaging across 3D windows with <strong>language-guided weights &alpha;<sub>k</sub></strong> <span class="arrow-c">&rarr;</span> locks onto targets &amp; suppresses clutter.
+          </p>
+        </div>
+
+        <div class="m1-duo">
+          <div class="track">
+            <img src="./fig2_uniform_vs_langpool.png" alt="Window Weighting: Uniform vs Language-Guided" data-fig-layout="beside-text" class="w-85">
+            <div class="fig-note">
+              <strong>Red dashed:</strong> uniform <code>1/K</code> baseline &middot; <strong>green bars:</strong> learned <code>&alpha;<sub>k</sub></code> on target 3D windows.
+            </div>
+          </div>
+          <div class="track">
+            <img src="./fig3_spatial_focus_t0_vs_t4.png" alt="Spatial Attention Across Tasks T0 vs T4" data-fig-layout="beside-text" class="w-85">
+            <div class="fig-note">
+              <strong>3D Attention Heatmaps (&alpha;<sub>k</sub>):</strong> task switch from table bowl (T0) <span class="arrow-c">&rarr;</span> drawer bowl (T4).
+            </div>
+          </div>
+        </div>
+
+        <div class="m1-temporal">
+          <img src="./fig4_temporal_evolution_t0.png" alt="Temporal Attention Evolution on Task 0" class="w-70">
+          <div class="m1-hm-sub">
+            <strong>Temporal Evolution (Task 0):</strong> gripper–object attention (&alpha;<sub>k</sub>) tracks Approach <span class="arrow-c">&rarr;</span> Pre-Grasp <span class="arrow-c">&rarr;</span> Grasp &amp; Lift <span class="arrow-c">&rarr;</span> Place.
+          </div>
+        </div>
+      </div>
+
+      <!-- ★M2 & ★M3 COMPACT PAIRED EXTENSION CARD -->
+      <div class="card card--emph card--compact" data-measure-role="card">
+        <div class="m23-grid">
+          <div class="track">
+            <div class="m23-head">
+              <span class="m23-tag">★M2</span>
+              <h3 class="m23-title">Gated 3D Grounding</h3>
+            </div>
+            <div class="m23-desc">
+              <code>Z<sub>p</sub><sup>out</sup> = Z<sub>p</sub> + tanh(g)&middot;CrossAttn(Q=Z<sub>p</sub>, K,V=Z<sub>vlm</sub>)</code>, init <code>g=0</code> (<strong>14 blocks: 12 S3 + 2 S4</strong>). Applied only at deep object-level super-points (~64&rarr;16 pts, 8–16 cm), avoiding costly/noisy VLM fusion on fine 1–4 cm low-level geometry (S0–S2).
+            </div>
+          </div>
+          <div class="track">
+            <div class="m23-head">
+              <span class="m23-tag">★M3</span>
+              <h3 class="m23-title">Semantic Point-Dropout</h3>
+            </div>
+            <div class="m23-desc">
+              <strong>Train-only 3D occlusion</strong> (<code>p=0.40</code>, <strong>2D RGB intact</strong>, <strong>0 ms test cost</strong>): 70% object-centric spheres (<code>r&isin;[4,10] cm</code>, <code>z&gt;z<sub>table</sub>+1.5 cm</code>, &ge;512 pts) + 30% xyz jitter (<code>&sigma;&isin;[2,6] mm</code>) &amp; 25–45% local drop <span class="arrow-c">&rarr;</span> forces cross-modal VLM reliance.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 07: RESULTS -->
+      <div class="card card--emph card--compact" data-measure-role="card">
+        <div class="section-title">
+          <span class="num">07</span>
+          <span class="st-text">LIBERO-Spatial Results</span>
+        </div>
+
+        <table class="result-table">
+          <thead>
+            <tr>
+              <th>Model / Strategy (LIBERO-Spatial)</th>
+              <th class="num">Nominal</th>
+              <th class="num">Obj. Shift</th>
+              <th class="num">Act. Noise</th>
+              <th class="num">Combined</th>
+              <th class="num">Mean</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Baseline PointACT (Reprod., 1&times; L4)</td><td class="num">93.6</td><td class="num">67.4</td><td class="num">81.6</td><td class="num">65.8</td><td class="num">77.1</td></tr>
+            <tr class="recovery"><td>Phase 1: Adaptive + Backtrack* (Test-Time)</td><td class="num">90.0</td><td class="num">70.0</td><td class="num">80.0</td><td class="num">54.0</td><td class="num">73.5</td></tr>
+            <tr><td>★M1+M2 — Active Gates (1-ep. Warm-Up + Diff. LR)</td><td class="num">96.8</td><td class="num">74.0</td><td class="num">86.3</td><td class="num">66.3</td><td class="num">80.9</td></tr>
+            <tr class="ours"><td><span data-ps-mark="woven" data-color-exempt="logo" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#psReg"/></svg></span>★ Final Model — ★M1+M2 (LangPool-Dominant, Uniform LR)</td><td class="num">98.4</td><td class="num">76.0</td><td class="num">87.8</td><td class="num">72.2</td><td class="num">83.6</td></tr>
+          </tbody>
+        </table>
+        <div class="table-note">
+          <strong>Protocol — Eval:</strong> Seed 7, <code>k=8</code> open-loop (<code>H=16</code>), 3.5 cm mid-approach shift, &sigma;=0.85 noise (6 steps), combined (3.5 cm + &sigma;=0.60); 500 ep./regime for Baseline &amp; Final Model, 300–500 ep. for Active Gates, *100 ep./regime for Phase 1 (~25 vs. ~150 calls/ep. for <code>k=1</code>). <strong>Retraining</strong> (1&times; L4, bf16, frozen Qwen2.5-VL-3B): warm-start from Baseline ckpt with zero-init gates (<code>tanh(0)=0</code>); uniform LR (ckpt-17040) keeps ★M2 dormant (mean <code>|tanh(g)|&approx;9.4&times;10<sup>&minus;5</sup></code>) while ★M1 drives +6.5 pts mean gain; 1-ep. frozen-backbone warm-up + diff. LR (ckpt-10224, 6 ep.) opens all 14 ★M2 gates ~100&times; (mean <code>8.3&times;10<sup>&minus;3</sup></code>, max <code>2.4&times;10<sup>&minus;2</sup></code>); separate ★M3 Point-Dropout run (6 ep., 10,224 steps, <code>lr=10<sup>&minus;5</sup></code>) confirmed uniform LR still leaves gates dormant (~<code>8.6&times;10<sup>&minus;5</sup></code>). Negligible inference overhead (~6.7 Hz preserved; ★M3 is 0 ms at test time).
+        </div>
+
+        <div class="results-fig">
+          <img src="./posterly_assets/fig1_libero_robustness.svg" alt="LIBERO-Spatial Robustness Benchmark" class="w-78">
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- ============================ FOOTER ============================ -->
+  <footer class="footer" data-measure-role="footer">
+    <div class="refs">
+      <strong>References:</strong> [1] Chen et al., PointACT (arXiv:2605.21414) &middot; [2] Wu et al., PTv3 (CVPR'24) &middot; [3] Zhang et al., Concerto (2025) &middot; [4] Liu et al., LIBERO (NeurIPS'23)
+    </div>
+    <div class="method-name">
+      Amine Meddeb &middot; ENS Paris-Saclay &middot; Master MVA
+    </div>
+  </footer>
+
+  <!-- Identity corner-signature -->
+  <span class="corner-sig" data-ps-mark="corner" data-color-exempt="logo" aria-hidden="true">
+    <svg viewBox="0 0 100 100"><use href="#psReg"/></svg>
+  </span>
+
+</div>
+
+</body>
+</html>

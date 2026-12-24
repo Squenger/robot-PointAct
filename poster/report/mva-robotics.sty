@@ -1,0 +1,28 @@
+% Single-column course adaptation of the supplied ICML 2026 style.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{mva-robotics}[2026/12/08 MVA Robotics project reports]
+\RequirePackage{microtype}
+\RequirePackage{amsmath,amssymb,graphicx,booktabs}
+\RequirePackage[pdfusetitle]{hyperref}
+\RequirePackage[accepted]{icml2026}
+\onecolumn
+
+\newcommand{\mvacoursename}{MVA Robotics}
+\newcommand{\studentemail}[1]{%
+  \texorpdfstring{\\{\normalfont\small\href{mailto:#1}{\nolinkurl{#1}}}}{}}
+\hypersetup{pdfsubject={\mvacoursename\ project report}}
+\icmltitlerunning{\mvacoursename\ Project Report}
+
+% Keep the ICML title rules and replace the proceedings footnote with
+% a course credit directly below the authors.
+\renewcommand{\maketitle}{%
+  \icmltitle{\@title}
+  \begin{center}
+    {\bfseries\begin{tabular}[t]{c}\@author\end{tabular}\par}
+    \smallskip
+    \mvacoursename\ Project Report
+  \end{center}
+  \vskip .18in
+  \global\icml@noticeprintedtrue
+}
+\endinput

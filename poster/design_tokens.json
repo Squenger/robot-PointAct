@@ -1,0 +1,26 @@
+{
+  "hue_centers": {
+    "accent": 190,
+    "emph": 159
+  },
+  "fonts": {
+    "sans": [
+      "Archivo",
+      "Source Sans 3",
+      "Helvetica Neue",
+      "Arial",
+      "sans-serif"
+    ],
+    "serif": [
+      "Source Serif 4",
+      "Georgia",
+      "serif"
+    ],
+    "mono": [
+      "IBM Plex Mono",
+      "Consolas",
+      "monospace"
+    ]
+  },
+  "dark_ground": false
+}
