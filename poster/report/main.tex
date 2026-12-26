@@ -4,6 +4,7 @@
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{array}
+\usepackage[section]{placeins}
 
 % Standard float-placement tuning (preserves template margins and typography)
 \renewcommand{\topfraction}{0.92}
@@ -23,7 +24,7 @@
 \newcommand{\pnum}[1]{\textcolor{ensTeal}{\textbf{(#1)}}}
 \newcommand{\ext}[1]{\textcolor{ensEmerald}{\textbf{#1}}}
 
-\title{PointACT for 3D Robotic Manipulation: Critical Analysis, Frugal Reproduction, and Language-Guided Extensions}
+\title{PointACT for 3D Robotic Manipulation: Critical Analysis, Single-GPU Reproduction, and Language-Guided Extensions}
 \author{%
   Amine Meddeb\studentemail{amine.meddeb@ens-paris-saclay.fr}
 }
@@ -32,28 +33,27 @@
 \maketitle
 
 \begin{abstract}
-Vision-Language-Action (VLA) policies built solely on 2D RGB views suffer from depth ambiguity and brittle viewpoint generalization, whereas injecting 3D point tokens directly into a pretrained vision-language model (VLM) disrupts its 2D semantic alignment. \textsc{PointACT} resolves this tension by pairing a frozen 2D VLM (\texttt{Qwen2.5-VL-3B}) with a trainable multi-scale 3D Point Transformer V3 (PTv3) action expert fused via linear-time Bottleneck Window Self-Attention (BWSA). We critically analyze \textsc{PointACT}, reproduce it under a single-GPU budget ($1\times$ NVIDIA L4, 24\,GB VRAM) on LIBERO-Spatial, and stress-test it on a custom four-regime MuJoCo perturbation suite (Nominal, Object Shift, Action Noise, Combined). After showing where a zero-retraining test-time recovery controller hits a ceiling, we introduce three lightweight extensions adding 36.1M parameters (+0.88\% of the 3.3B model): Window Language Pooling (\ext{M1}), deep-stage Gated 3D Grounding (\ext{M2}), and train-only Semantic Point-Dropout (\ext{M3}). A mechanistic warm-start audit shows why uniform learning rates leave zero-initialized cross-attention gates dormant ($\approx 10^{-4}$), and how a two-phase warm-up with differential learning rates opens all 14 gates by $\sim 100\times$. On LIBERO-Spatial, our best model raises four-regime mean success from 77.1\% to 83.6\% (+6.5\,pts), reaching 98.4\% Nominal and 76.0\% under mid-approach Object Shift.
+Vision-Language-Action (VLA) policies using only 2D RGB views suffer from depth ambiguity and brittle viewpoint generalization. Conversely, feeding 3D point tokens directly into a pretrained vision-language model (VLM) degrades its 2D semantic alignment. \textsc{PointACT} keeps a frozen 2D VLM (\texttt{Qwen2.5-VL-3B}) and trains a multi-scale 3D Point Transformer V3 (PTv3) action expert, fusing both through linear-time Bottleneck Window Self-Attention (BWSA). In this report, we reproduce \textsc{PointACT} on a single NVIDIA L4 (24\,GB VRAM) on LIBERO-Spatial and evaluate it across four MuJoCo perturbation regimes (Nominal, Object Shift, Action Noise, Combined). After testing a zero-retraining Test-Time Recovery (TTR) controller that plateaus under noise, we introduce three lightweight extensions adding 36.1\,M parameters (+0.88\% of the 3.3\,B model): Window Language Pooling (\ext{M1}), deep-stage Gated 3D Grounding (\ext{M2}), and train-only Semantic Point-Dropout (\ext{M3}). A warm-start checkpoint audit shows that uniform learning rates leave zero-initialized cross-attention gates dormant ($\approx 10^{-4}$), whereas a two-phase warm-up with differential learning rates opens all 14 gates by $\sim 100\times$. On LIBERO-Spatial, the best checkpoint raises four-regime mean success from 77.1\% to 83.6\% (+6.5\,pts), reaching 98.4\% Nominal and 76.0\% under mid-approach Object Shift.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
-Vision-Language-Action (VLA) models adapt pretrained vision-language backbones to map text commands and camera observations directly into robot motor commands~\citep{kim2024openvla,black2024pi0} (Figure~\ref{fig:vla_ctx}). Most current VLAs rely exclusively on 2D RGB images, where monocular depth ambiguity degrades spatial reasoning and viewpoint invariance. Incorporating explicit 3D point clouds creates a structural trade-off: feeding 3D tokens into a monolithic VLM erodes pretrained 2D visual-linguistic alignment, while coarse dual-system designs that pass only final-layer global 3D features to an action head discard local grasp geometry. \textsc{PointACT}~\citep{chen2026pointact} avoids both failure modes by keeping a 2D VLM frozen and training a five-stage 3D action expert built on Point Transformer V3 (PTv3)~\citep{wu2024ptv3}, fusing action tokens and 3D point windows across every spatial scale in linear time.
+Vision-Language-Action (VLA) models adapt pretrained vision-language backbones to map natural-language instructions and camera images directly to robot motor commands~\citep{kim2024openvla,black2024pi0}. Most current VLAs rely solely on 2D RGB views, where monocular depth ambiguity limits spatial precision and viewpoint robustness. Adding explicit 3D point clouds forces an architectural choice. Feeding 3D tokens directly into a monolithic VLM degrades pretrained 2D visual-linguistic representations, whereas coarse dual-system designs that pass only final-layer global 3D features discard local grasp geometry. \textsc{PointACT}~\citep{chen2026pointact} preserves pretrained 2D alignment by freezing the VLM and training a five-stage Point Transformer V3 (PTv3)~\citep{wu2024ptv3} action expert that fuses action tokens with 3D point windows at every spatial scale in linear time.
 
-\begin{figure}[b!]
-  \centering
-  \includegraphics[width=0.72\linewidth]{figures/fig_ctx_vla.pdf}
-  \caption{Standard Vision-Language-Action (VLA) pipeline mapping a natural-language instruction and RGB observation directly to robot end-effector motion.}
-  \label{fig:vla_ctx}
-\end{figure}
-
-We critically analyze, reproduce under a single-GPU budget, and extend \textsc{PointACT} on LIBERO-Spatial~\citep{liu2023libero} through four contributions: (i) a frugal single-GPU ($1\times$ L4, \texttt{bf16}) reproduction establishing a 500-episode/regime baseline across all ten LIBERO-Spatial tasks; (ii) a custom four-regime MuJoCo perturbation suite paired with a zero-retraining test-time recovery controller (Phase~1); (iii) three targeted extensions (\ext{M1} Window Language Pooling, \ext{M2} Gated 3D Grounding, \ext{M3} Semantic Point-Dropout) adding 36.1M parameters (+0.88\% of the 3.3B model) at negligible inference overhead; and (iv) a mechanistic warm-start audit explaining why uniform learning rates starve newly added cross-attention gates and how fine multi-scale windows plus two-phase differential optimization open all 14 gates by $\sim 100\times$.
+This project reproduces, evaluates, and extends \textsc{PointACT} on LIBERO-Spatial~\citep{liu2023libero} under a single-GPU budget ($1\times$ L4, \texttt{bf16}). We make four contributions:
+\begin{itemize}[leftmargin=1.3em, itemsep=1pt, topsep=2pt]
+  \item A single-GPU reproduction establishing a 500 episodes/regime baseline across all ten LIBERO-Spatial tasks.
+  \item A four-regime MuJoCo perturbation suite paired with a zero-retraining Test-Time Recovery (TTR) controller.
+  \item Three lightweight extensions (\ext{M1} Window Language Pooling, \ext{M2} Gated 3D Grounding, \ext{M3} Semantic Point-Dropout) totaling 36.1\,M parameters (+0.88\% of the 3.3\,B model).
+  \item A warm-start audit explaining why uniform learning rates leave zero-initialized cross-attention gates dormant, and how fine multi-scale windows with two-phase differential optimization open all 14 gates by $\sim 100\times$.
+\end{itemize}
 
 \section{Background and Critical Analysis of PointACT}
 \label{sec:background}
 
-\paragraph{Bottlenecks of prior 3D VLAs.}
-Existing approaches face three limitations documented by \citet{chen2026pointact}. First, 2D RGB-only VLAs leave 3D object pose ambiguous under clutter and camera shifts. Second, monolithic 3D injection disrupts pretrained VLMs: feeding 3D tokens into a unified decoder such as EO-1~\citep{eo2025eo1} drops RLBench-10Tasks success from 73.2\% to 18.6\% (Table~III; Figure~\ref{fig:core_mech}, top). Third, coarse dual-system fusion loses fine grasp detail: conditioning only on final-layer point features yields 69.7\% for GR00T+Point~\citep{nvidia2025groot}, and naive multi-scale cross-attention concatenation falls to 65.6\%, far below \textsc{PointACT}'s 82.3\% (Table~IV).
+\paragraph{Limitations of prior 3D VLAs.}
+\citet{chen2026pointact} identify three shortcomings in earlier designs. First, 2D RGB-only VLAs leave 3D object pose ambiguous under clutter and camera shifts. Second, monolithic 3D fine-tuning disrupts pretrained VLMs: injecting 3D tokens into a unified decoder such as EO-1~\citep{eo2025eo1} drops RLBench-10Tasks success from 73.2\% to 18.6\% (\citealt{chen2026pointact}, Table~III; Figure~\ref{fig:core_mech}, top). Third, coarse dual-system fusion loses fine grasp geometry: conditioning only on final-layer point features yields 69.7\% for GR00T+Point~\citep{nvidia2025groot}, and naive multi-scale cross-attention concatenation drops to 65.6\%, well below \textsc{PointACT}'s 82.3\% (\citealt{chen2026pointact}, Table~IV).
 
 \begin{figure}[tbp]
   \centering
@@ -64,7 +64,7 @@ Existing approaches face three limitations documented by \citet{chen2026pointact
 \end{figure}
 
 \paragraph{How \textsc{PointACT} works.}
-\textsc{PointACT} decouples 2D semantic understanding from multi-scale 3D control via five components (labeled \pnum{1}--\pnum{5} in Figure~\ref{fig:arch}):
+\textsc{PointACT} separates 2D semantic encoding from multi-scale 3D control via five modules (labeled \pnum{1}--\pnum{5} in Figure~\ref{fig:arch}):
 \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
   \item \pnum{1} \textbf{Frozen 2D VLM.} \texttt{Qwen2.5-VL-3B-Instruct}~\citep{bai2025qwen25vl} ($\approx 3$\,B params, zero gradient) maps the text prompt and 2D RGB frame to semantic tokens $Z_{\mathrm{vlm}}$. Preserving 2D RGB matters: removing RGB drops LIBERO-Spatial accuracy from 97.4\% to 94.2\%.
   \item \pnum{2} \textbf{Multi-scale 3D action expert.} A trainable PTv3-Large encoder~\citep{wu2024ptv3} (313.7\,M params) processes the 1\,cm-voxelized point cloud across five stages with depths $(3,3,3,12,3)$ and dimensions $(64,128,256,512,768)$, downsampling from up to 4096 points to $\sim 16$ super-points (Figure~\ref{fig:pyramid}). Concerto 2D--3D self-supervised pretraining~\citep{zhang2025concerto} adds +4.2\,pts over training from scratch (97.4\% vs.\ 93.2\%).
@@ -79,29 +79,29 @@ Existing approaches face three limitations documented by \citet{chen2026pointact
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.86\linewidth]{figures/fig6_ptv3_window_pyramid.png}
+  \includegraphics[width=0.94\linewidth]{figures/fig6_ptv3_window_pyramid.png}
   \caption{Five-stage PTv3 hierarchy on LIBERO-Spatial Task~0. Colors indicate serialized 3D windows; stride-2 grid pooling coarsens the cloud from Stage~0 ($\approx 2942$ pts, $D=64$, 3 layers) through Stages~1--3 ($D=128,256,512$; 3, 3, 12 layers) to Stage~4 ($\approx 16$--$25$ super-points, $D=768$, 3 layers).}
   \label{fig:pyramid}
 \end{figure}
 
-\paragraph{Published benchmarks and three open limitations.}
-\textsc{PointACT} reports 97.4\% on LIBERO-Spatial, 96.0\% LIBERO average, 82.3\% on RLBench-10Tasks, and real-robot transfer on SO-100 (9/10 vs.\ 2/10 for $\pi_0$) and UR5~\citep{chen2026pointact}. Three architectural gaps remain: (1) open-loop $k=8$ execution from single-frame inputs offers no reactive recovery under mid-approach object shifts or missed grasps; (2) uniform $1/K$ pooling in Eq.~(\ref{eq:uniform_pool}) weights cluttered background windows equally with the target object; and (3) 3D point features inside PTv3 never attend to the frozen VLM and assume clean, unoccluded depth scans.
+\paragraph{Published benchmarks and open gaps.}
+\textsc{PointACT} reports 97.4\% on LIBERO-Spatial, 96.0\% LIBERO average, 82.3\% on RLBench-10Tasks, and real-robot transfer on SO-100 (9/10 vs.\ 2/10 for $\pi_0$) and UR5~\citep{chen2026pointact}. Three architectural gaps remain: open-loop $k=8$ execution from single-frame inputs offers no reactive recovery under mid-approach object shifts or missed grasps; uniform $1/K$ pooling in Eq.~(\ref{eq:uniform_pool}) weights cluttered background windows equally with the target object; and 3D point features inside PTv3 never attend to the frozen VLM and assume clean, unoccluded depth scans.
 
 \section{Methodology and Proposed Extensions}
 \label{sec:method}
 
-Figure~\ref{fig:arch} aligns \textsc{PointACT}'s original dual-stream pipeline \pnum{1}--\pnum{5} with our three extensions \ext{M1}--\ext{M3} and summarizes the parameter budget on a single NVIDIA L4 GPU.
+Figure~\ref{fig:arch} aligns the original dual-stream pipeline \pnum{1}--\pnum{5} with our three extensions \ext{M1}--\ext{M3} and summarizes the parameter budget on a single NVIDIA L4 GPU.
 
 \begin{figure}[tbp]
   \centering
-  \begin{minipage}[c]{0.38\linewidth}
+  \begin{minipage}[c]{0.43\linewidth}
     \centering
     \includegraphics[width=\linewidth]{figures/fig_architecture_pointact.pdf}
   \end{minipage}\hfill
-  \begin{minipage}[c]{0.59\linewidth}
-    \footnotesize
-    \textbf{Dual-Stream Blueprint \& Parameter Budget}\\[3pt]
-    Original \textsc{PointACT} modules \pnum{1}--\pnum{5} (petrol teal) paired with our extensions \ext{M1}--\ext{M3} (forest emerald).\\[4pt]
+  \begin{minipage}[c]{0.53\linewidth}
+    \small
+    \textbf{Parameter Budget ($1\times$ NVIDIA L4)}\\[4pt]
+    Original \textsc{PointACT} modules \pnum{1}--\pnum{5} (petrol teal) paired with extensions \ext{M1}--\ext{M3} (forest emerald).\\[6pt]
     \begin{tabular}{@{}lr@{}}
       \toprule
       \textbf{Component} & \textbf{Params} \\
@@ -114,22 +114,18 @@ Figure~\ref{fig:arch} aligns \textsc{PointACT}'s original dual-stream pipeline \
       \textbf{Trainable Action Expert Total} & \textbf{349.8\,M} \\
       \textbf{Overhead vs.\ Full 3.3\,B Model} & \textbf{+0.88\%} \\
       \bottomrule
-    \end{tabular}\\[6pt]
-    \textbf{Stage placement rationale (S0--S4):}\\[2pt]
-    \textbullet\ \ext{M1} operates on Stages S0--S3 where multiple windows ($K>1$) exist; at S4 ($\sim 16$--$25$ super-points), $K=1$ makes $\alpha_1=1$ trivial.\\[2pt]
-    \textbullet\ \ext{M2} is restricted to deep semantic Stages S3 (12 blocks, $D=512$) and S4 (2 active point-stream blocks, $D=768$; point stream stops before S4-B2), yielding 14 gates. Skipping S0--S2 (1--4\,cm primitives) avoids noisy fusion and keeps memory under 24\,GB VRAM.\\[2pt]
-    \textbullet\ \ext{M3} injects spherical 3D occlusion only during training ($p=0.40$) while keeping 2D RGB intact, adding 0\,ms at inference ($\sim 6.7$\,Hz preserved).
+    \end{tabular}
   \end{minipage}
-  \caption{Full dual-stream architecture of \textsc{PointACT} (\pnum{1}--\pnum{5}) with Window Language Pooling (\ext{M1}), Gated 3D Grounding (\ext{M2}), and Semantic Point-Dropout (\ext{M3}), plus parameter breakdown on $1\times$ NVIDIA L4.}
+  \caption{Dual-stream architecture of \textsc{PointACT} (\pnum{1}--\pnum{5}) with Window Language Pooling (\ext{M1}), Gated 3D Grounding (\ext{M2}), and Semantic Point-Dropout (\ext{M3}), alongside the parameter breakdown on $1\times$ NVIDIA L4.}
   \label{fig:arch}
 \end{figure}
 
-\subsection{MuJoCo Perturbation Suite and Test-Time Recovery (Phase 1)}
-\label{sec:phase1}
+\subsection{MuJoCo Perturbation Suite and Test-Time Recovery (TTR)}
+\label{sec:ttr}
 
-All benchmarks run across the ten LIBERO-Spatial tasks under fixed Seed~7 ($H=16, k=8$ open-loop). Alongside \textbf{Nominal} rollouts, we inject three reproducible MuJoCo disturbances: \textbf{Object Shift} (translating the target bowl by 3.5\,cm laterally mid-approach), \textbf{Action Noise} (zero-mean Gaussian noise $\sigma=0.85$ on 6 consecutive control steps), and \textbf{Combined} (simultaneous 3.5\,cm shift and $\sigma=0.60$ noise).
+All evaluations ran across the ten LIBERO-Spatial tasks under fixed Seed~7 ($H=16, k=8$ open-loop). Alongside \textbf{Nominal} rollouts, we injected three reproducible MuJoCo disturbances: \textbf{Object Shift} (translating the target bowl by 3.5\,cm laterally mid-approach), \textbf{Action Noise} (zero-mean Gaussian noise $\sigma=0.85$ on 6 consecutive control steps), and \textbf{Combined} (simultaneous 3.5\,cm shift and $\sigma=0.60$ noise).
 
-Our Phase~1 zero-retraining wrapper pairs two test-time controllers around the frozen baseline:
+Our zero-retraining Test-Time Recovery (TTR) wrapper pairs two controllers around the frozen baseline:
 \begin{enumerate}[leftmargin=1.3em, itemsep=1pt, topsep=1pt]
   \item \textbf{Adaptive Horizon Monitor:} detects 3D depth surprise ($\Delta d > 2.5$\,cm on $>1.0\%$ of foreground pixels) to shorten the open-loop horizon from $k=8$ to $3$ or $1$, monitors proprioceptive stalls, and applies a hysteresis filter on gripper transitions to reject command jitter.
   \item \textbf{Empty-Grasp Backtrack Controller:} detects when the gripper closes on empty air (calibrated width $w_{\text{empty}}=0.012$\,m), reopens the fingers, retracts backward and upward ($+z$) to an in-distribution pre-grasp pose, and re-queries \textsc{PointACT}.
@@ -139,48 +135,49 @@ Our Phase~1 zero-retraining wrapper pairs two test-time controllers around the f
 \label{sec:extensions}
 
 \paragraph{\ext{M1} Window Language Pooling.}
-We replace uniform $1/K$ averaging in Eq.~(\ref{eq:uniform_pool}) with language-conditioned attention weights $\alpha_k$ over the $K$ serialized windows:
+We replaced uniform $1/K$ averaging in Eq.~(\ref{eq:uniform_pool}) with language-conditioned attention weights $\alpha_k$ over the $K$ serialized windows:
 \begin{equation}
   \hat{Z}_a^l = \sum_{k=1}^{K} \alpha_k \hat{X}_{k,a}^l, \qquad
   \alpha_k = \operatorname{Softmax}_k\!\left(\frac{q_{\mathrm{vlm}}^{\top} k_k}{\sqrt{d_p}}\right),
   \label{eq:langpool}
 \end{equation}
-with $q_{\mathrm{vlm}} = W_Q \cdot \operatorname{Mean}(Z_{\mathrm{vlm}})$ and $k_k = W_K \cdot \operatorname{Mean}_{17}(\hat{X}_{k,a}^l)$ over the 16 action queries plus proprioceptive state. Zero-initializing the projection weights guarantees $\alpha_k = 1/K$ at step~0 of warm-start training.
+with $q_{\mathrm{vlm}} = W_Q \cdot \operatorname{Mean}(Z_{\mathrm{vlm}})$ and $k_k = W_K \cdot \operatorname{Mean}_{17}(\hat{X}_{k,a}^l)$ over the 16 action queries plus proprioceptive state. Zero-initializing the projection weights guarantees $\alpha_k = 1/K$ at step~0 of warm-start training. \ext{M1} operates on Stages~S0--S3, where multiple windows ($K>1$) exist; at S4 ($\sim 16$--$25$ super-points), $K=1$ makes $\alpha_1=1$ trivial.
 
 \paragraph{\ext{M2} Gated 3D Grounding.}
-Inside the 3D point stream of Stages~3 and 4 (14 blocks total), we inject frozen VLM semantics via zero-initialized residual cross-attention:
+Inside the 3D point stream of deep semantic Stages~S3 (12 blocks, $D=512$) and S4 (2 active point-stream blocks, $D=768$; point stream stops before S4-B2), yielding 14 gates total, we injected frozen VLM semantics via zero-initialized residual cross-attention:
 \begin{equation}
   Z_p^{\mathrm{out}} = Z_p + \tanh(g) \cdot \operatorname{CrossAttn}(Q = Z_p,\; K,V = Z_{\mathrm{vlm}}), \qquad g_0 = 0.
   \label{eq:gated_ca}
 \end{equation}
+Skipping shallow Stages~S0--S2 (1--4\,cm geometric primitives) avoids noisy semantic fusion and keeps VRAM usage under 24\,GB on a single L4.
 
 \paragraph{\ext{M3} Semantic Point-Dropout.}
-During training only ($p=0.40$), we leave 2D RGB intact for \texttt{Qwen2.5-VL} while corrupting the 3D point cloud: with 70\% probability we erase two random spheres ($r\in[4,10]$\,cm, centered above $z_{\mathrm{table}}+1.5$\,cm, dropping 25--45\% of local points with $\ge 512$ surviving points); with 30\% probability we apply coordinate jitter ($\sigma\in[2,6]$\,mm). This encourages cross-modal fallback to 2D VLM features at 0\,ms test cost.
+During training only ($p=0.40$), we left 2D RGB intact for \texttt{Qwen2.5-VL} while corrupting the 3D point cloud: with 70\% probability we erased two random spheres ($r\in[4,10]$\,cm, centered above $z_{\mathrm{table}}+1.5$\,cm, dropping 25--45\% of local points with $\ge 512$ surviving points); with 30\% probability we applied coordinate jitter ($\sigma\in[2,6]$\,mm). This encourages cross-modal fallback to 2D VLM features with 0\,ms inference overhead ($\sim 6.7$\,Hz preserved).
 
-\subsection{Mechanistic Warm-Start Audit and Two-Phase Optimization}
+\subsection{Warm-Start Audit and Two-Phase Optimization}
 \label{sec:audit}
 
-Auditing checkpoint internals after naive warm-start fine-tuning (uniform $\text{lr}=2\times 10^{-5}$, $\text{wd}=0.1$, coarse window cap $P_{\max}=1024$) exposed two hidden failure modes. First, because the converged 313.7\,M PTv3 backbone already minimizes the $L_2$ loss rapidly, gradients through $\tanh(g)$ near $g=0$ remain tiny and weight decay pulls all 14 \ext{M2} gates back to zero: after 17,040 steps, mean $|\tanh(g)| \approx 9.4\times 10^{-5}$ (Figure~\ref{fig:gates}, grey). A separate \ext{M3} Point-Dropout run (6 epochs, 10,224 steps, uniform $\text{lr}=10^{-5}$) showed the same dormancy ($\approx 8.6\times 10^{-5}$). Second, coarse $P_{\max}=1024$ leaves only $\bar{K}=3.33$ windows at Stage~0 and collapses Stages~1--4 to $K=1$, making \ext{M1} degenerate in four of five stages.
+Inspecting checkpoint internals after naive warm-start fine-tuning (uniform $\text{lr}=2\times 10^{-5}$, $\text{wd}=0.1$, coarse window cap $P_{\max}=1024$) revealed two issues. First, because the converged 313.7\,M PTv3 backbone already minimized the $L_2$ loss rapidly, gradients through $\tanh(g)$ near $g=0$ remained tiny and weight decay pulled all 14 \ext{M2} gates back toward zero: after 17,040 steps, mean $|\tanh(g)| \approx 9.4\times 10^{-5}$ (Figure~\ref{fig:gates}, grey). A separate \ext{M3} Point-Dropout run (6 epochs, 10,224 steps, uniform $\text{lr}=10^{-5}$) showed the same dormancy ($\approx 8.6\times 10^{-5}$). Second, coarse $P_{\max}=1024$ left only $\bar{K}=3.33$ windows at Stage~0 and collapsed Stages~1--4 to $K=1$, making \ext{M1} degenerate in four of five stages.
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.68\linewidth]{figures/fig5_gated_point_ca.png}
-  \caption{Gate openings $|\tanh(g)|$ across all 14 \ext{M2} blocks (12 in Stage~3, 2 in Stage~4). Naive uniform-LR warm-start leaves every gate dormant ($\approx 9.4\times 10^{-5}$); fine windows plus 1-epoch warm-up and differential LR open all 14 gates by $\sim 100\times$ (mean $8.3\times 10^{-3}$, peak $2.4\times 10^{-2}$ at S3-B6).}
+  \includegraphics[width=0.60\linewidth]{figures/fig5_gated_point_ca.png}
+  \caption{Signed gate openings $\tanh(g)$ across all 14 \ext{M2} blocks (12 in Stage~3, 2 in Stage~4). Under naive uniform-LR warm-start, every gate stays near zero ($|\tanh(g)|\approx 9.4\times 10^{-5}$, barely visible on this linear scale; S3-B0 dips slightly negative). Fine windows plus 1-epoch warm-up and differential LR open all 14 gates by $\sim 100\times$ (mean $8.3\times 10^{-3}$, peak $2.4\times 10^{-2}$ at S3-B6).}
   \label{fig:gates}
 \end{figure}
 
-To fix both bottlenecks on $1\times$ L4 (\texttt{bf16}), we switched to fine per-stage window sizes $(128, 64, 32, 16, 32)$ and trained in two phases: \textbf{Phase~1 (1-epoch warm-up)} freezes the backbone and trains only the 36.1\,M new parameters (\ext{M1}+\ext{M2}) at $\text{lr}=10^{-3}, \text{wd}=0.0$; \textbf{Phase~2 (6-epoch joint fine-tuning, \texttt{ckpt-10224})} unfreezes the backbone with differential rates ($\text{lr}=2\times 10^{-5}, \text{wd}=0.1$ for PTv3 vs.\ $\text{lr}=3\times 10^{-4}, \text{wd}=0.0$ for \ext{M1}+\ext{M2}). Every \ext{M2} gate opens by $\sim 100\times$ (mean $8.3\times 10^{-3}$, max $2.4\times 10^{-2}$, Figure~\ref{fig:gates}).
+To address both issues on $1\times$ L4 (\texttt{bf16}), we switched to fine per-stage window sizes $(128, 64, 32, 16, 32)$ and used a two-phase schedule: \textbf{Phase~1 (1-epoch warm-up)} froze the backbone and trained only the 36.1\,M new parameters (\ext{M1}+\ext{M2}) at $\text{lr}=10^{-3}, \text{wd}=0.0$; \textbf{Phase~2 (6-epoch joint fine-tuning, \texttt{ckpt-10224})} unfroze the backbone with differential rates ($\text{lr}=2\times 10^{-5}, \text{wd}=0.1$ for PTv3 vs.\ $\text{lr}=3\times 10^{-4}, \text{wd}=0.0$ for \ext{M1}+\ext{M2}). Every \ext{M2} gate opened by $\sim 100\times$ (mean $8.3\times 10^{-3}$, max $2.4\times 10^{-2}$; Figure~\ref{fig:gates}).
 
 \section{Experimental Results, Interpretability, and Critical Analysis}
 \label{sec:results}
 
 \subsection{LIBERO-Spatial Robustness Benchmark}
 
-Table~\ref{tab:main_results} and Figure~\ref{fig:benchmark} compare all strategies across the four LIBERO-Spatial perturbation regimes.
+Our \ext{M1+M2} extensions improved mean four-regime success on LIBERO-Spatial by +6.5\,pts over the single-GPU baseline, reaching 83.6\% mean and 98.4\% Nominal (Table~\ref{tab:main_results}, Figure~\ref{fig:benchmark}).
 
-\begin{table}[tbp]
+\begin{table}[htbp]
   \centering
-  \caption{Success rates (\%) on LIBERO-Spatial (10 tasks, Seed~7, $H=16, k=8$ open-loop). Baseline and Final Model use 500 episodes/regime; Active Gates uses 300--500 episodes/regime (Hilbert-only at inference; native Z+Hilbert reaches 98.0\% Nominal); Phase~1 uses 100 episodes/regime.}
+  \caption{Success rates (\%) on LIBERO-Spatial (10 tasks, Seed~7, $H=16, k=8$ open-loop). Baseline and Final Model used 500 episodes/regime; Active Gates used 300--500 episodes/regime (Hilbert-only at inference; native Z+Hilbert reached 98.0\% Nominal); TTR used 100 episodes/regime.}
   \label{tab:main_results}
   \vspace{2pt}
   \small
@@ -190,7 +187,7 @@ Table~\ref{tab:main_results} and Figure~\ref{fig:benchmark} compare all strategi
     \midrule
     \textsc{PointACT} Paper Reference~\citep{chen2026pointact} & 97.4 & --- & --- & --- & --- \\
     Baseline \textsc{PointACT} (Reprod.\ $1\times$ L4, \texttt{ckpt-32000}) & 93.6 & 67.4 & 81.6 & 65.8 & 77.1 \\
-    Phase 1: Adaptive Horizon + Backtrack (Test-Time, 100\,ep) & 90.0 & 70.0 & 80.0 & 54.0 & 73.5 \\
+    Test-Time Recovery: Adaptive + Backtrack (100\,ep) & 90.0 & 70.0 & 80.0 & 54.0 & 73.5 \\
     \ext{M1+M2} Active Gates (Warm-Up + Diff.\ LR, Hilbert-only) & 96.8 & 74.0 & 86.3 & 66.3 & 80.9 \\
     \midrule
     \textbf{Final Model: \ext{M1+M2} (LangPool-Dominant, Uniform LR)} & \textbf{98.4} & \textbf{76.0} & \textbf{87.8} & \textbf{72.2} & \textbf{83.6} \\
@@ -198,20 +195,21 @@ Table~\ref{tab:main_results} and Figure~\ref{fig:benchmark} compare all strategi
   \end{tabular}
 \end{table}
 
-\begin{figure}[tbp]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.76\linewidth]{figures/fig1_libero_robustness.pdf}
+  \includegraphics[width=0.66\linewidth]{figures/fig1_libero_robustness.pdf}
   \caption{LIBERO-Spatial success rates across Nominal, Object Shift (3.5\,cm), Action Noise ($\sigma=0.85$), Combined (3.5\,cm + $\sigma=0.60$), and 4-regime Mean. Dashed line: paper Nominal reference (97.4\%).}
   \label{fig:benchmark}
 \end{figure}
 
-Our single-GPU baseline reaches 93.6\% Nominal (3.8\,pts below the multi-GPU paper reference) and drops sharply under disturbances to 67.4\% Object Shift, 81.6\% Action Noise, and 65.8\% Combined (77.1\% mean). Phase~1 test-time recovery lifts Object Shift to 70.0\% (+6.0\,pts on the matched 100-episode subset: 64.0\% $\to$ 70.0\%; +2.6\,pts vs.\ the 500-episode baseline) using $\sim 6\times$ fewer server calls than closed-loop $k=1$ control ($\sim 25$ vs.\ $\sim 150$ calls/episode). Under Action Noise (80.0\%) and Combined (54.0\%), however, noisy gripper readings trigger false-positive backtracks that abort recoverable grasps, lowering the mean to 73.5\%.
+Our single-GPU baseline reached 93.6\% Nominal (3.8\,pts below the multi-GPU paper reference) and dropped under perturbations to 67.4\% Object Shift, 81.6\% Action Noise, and 65.8\% Combined (77.1\% mean). TTR lifted Object Shift to 70.0\% (+6.0\,pts on the matched 100-episode subset: 64.0\% $\to$ 70.0\%; +2.6\,pts vs.\ the 500-episode baseline) using $\sim 6\times$ fewer server calls than closed-loop $k=1$ control ($\sim 25$ vs.\ $\sim 150$ calls/episode). Under Action Noise (80.0\%) and Combined (54.0\%), however, noisy gripper readings triggered false-positive backtracks that aborted recoverable grasps, lowering the mean to 73.5\%.
 
-Architectural extensions improve every regime without test-time heuristics. The Active Gates model (fine windows, 1-epoch warm-up, 6 epochs differential LR) reaches 80.9\% mean (+3.8\,pts vs.\ Baseline), with 96.8\% Nominal (98.0\% native Z+Hilbert) and 74.0\% Object Shift. Switching serialization at inference from Z+Hilbert to Hilbert-only gives a zero-shot +8.0\,pt gain on Object Shift without retraining, as Hilbert curves preserve 3D spatial continuity better than Z-order across window edges. Our Final \ext{M1+M2} checkpoint (Uniform LR, \texttt{ckpt-17040}, 500\,ep/regime) exceeds the paper on Nominal (98.4\%) and leads every perturbed regime (76.0\% Shift, 87.8\% Noise, 72.2\% Combined), achieving an 83.6\% mean (+6.5\,pts over Baseline) at $\sim 6.7$\,Hz.
+Without test-time heuristics, the Active Gates model (fine windows, 1-epoch warm-up, 6 epochs differential LR) reached 80.9\% mean (+3.8\,pts vs.\ Baseline), with 96.8\% Nominal (98.0\% native Z+Hilbert) and 74.0\% Object Shift. Switching serialization at inference from Z+Hilbert to Hilbert-only produced a zero-shot +8.0\,pt gain on Object Shift without retraining, as Hilbert curves preserve 3D spatial continuity better than Z-order across window edges. Our Final \ext{M1+M2} checkpoint (Uniform LR, \texttt{ckpt-17040}, 500 episodes/regime) surpassed the paper on Nominal (98.4\%) and led every perturbed regime (76.0\% Shift, 87.8\% Noise, 72.2\% Combined), reaching 83.6\% mean (+6.5\,pts over Baseline) at $\sim 6.7$\,Hz.
 
+\FloatBarrier
 \subsection{Interpretability of Multi-Scale 3D--Language Grounding}
 
-To verify whether these gains come from spatial grounding rather than memorization, we inspect \ext{M1} window weights $\alpha_k$ and internal BWSA attention maps. Figure~\ref{fig:m1_spatial} (left) shows Stage~0 weights across $K=24$ windows: background table and cabinet windows (W5--W14) drop near zero, while target-object and gripper windows peak at $\alpha_k \approx 0.10$ ($2.4\times$ uniform). Projecting $\alpha_k$ into 3D (Figure~\ref{fig:m1_spatial}, right) confirms prompt sensitivity: switching from Task~0 (table bowl) to Task~4 (drawer bowl) moves attention directly onto the drawer bowl. Over an episode (Figure~\ref{fig:m1_temporal}), $\alpha_k$ tracks the gripper-object interface from Approach through Pre-Grasp and Grasp \& Lift to Place.
+Inspecting \ext{M1} window weights $\alpha_k$ and internal BWSA attention maps showed consistent spatial grounding across tasks and episode stages. At Stage~0 with $K=24$ windows (Figure~\ref{fig:m1_spatial}, left), background table and cabinet windows (W5--W14) dropped near zero while target-object and gripper windows peaked at $\alpha_k \approx 0.10$ ($2.4\times$ uniform). Projecting $\alpha_k$ into 3D (Figure~\ref{fig:m1_spatial}, right) confirmed prompt sensitivity: switching from Task~0 (table bowl) to Task~4 (drawer bowl) shifted attention directly onto the drawer bowl. Over an episode (Figure~\ref{fig:m1_temporal}), $\alpha_k$ tracked the gripper-object interface from Approach through Pre-Grasp and Grasp \& Lift to Place.
 
 \begin{figure}[tbp]
   \centering
@@ -223,57 +221,57 @@ To verify whether these gains come from spatial grounding rather than memorizati
     \centering
     \includegraphics[width=\linewidth]{figures/fig3_spatial_focus_t0_vs_t4.png}
   \end{minipage}
-  \caption{\textbf{Left:} Stage~0 \ext{M1} weights $\alpha_k$ vs.\ uniform $1/K$ (red dashed) over $K=24$ windows; background windows W5--W14 drop near zero while target windows reach $2.4\times$ uniform. \textbf{Right:} 3D attention heatmaps ($\alpha_k$) relocalize from the table bowl (Task~0) to the drawer bowl (Task~4) when the command changes.}
+  \caption{\textbf{Left:} Stage~0 \ext{M1} weights $\alpha_k$ vs.\ uniform $1/K$ (red dashed) over $K=24$ windows; background windows W5--W14 drop near zero while target windows reach $2.4\times$ uniform. \textbf{Right:} 3D attention heatmaps (normalized Low--High $\alpha_k$ scale) relocalize from the table bowl (Task~0) to the drawer bowl (Task~4) when the instruction changes.}
   \label{fig:m1_spatial}
 \end{figure}
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.78\linewidth]{figures/fig4_temporal_evolution_t0.png}
-  \caption{Temporal evolution of \ext{M1} weights $\alpha_k$ on Task~0 across Approach, Pre-Grasp, Grasp \& Lift, and Place, consistently suppressing the static left cabinet.}
+  \includegraphics[width=0.84\linewidth]{figures/fig4_temporal_evolution_t0.png}
+  \caption{Temporal evolution of \ext{M1} weights $\alpha_k$ (normalized Low--High scale) on Task~0 across Approach, Pre-Grasp, Grasp \& Lift, and Place, consistently suppressing the static left cabinet.}
   \label{fig:m1_temporal}
 \end{figure}
 
-Across 100 LIBERO-Spatial frames (Figure~\ref{fig:selectivity}), fine windows $(128,64,32,16,32)$ reduce normalized entropy $H(\alpha)/\log K$ to $0.80$ at Stages~1--2 and yield dominant-window peak ratios of $2.37\times$ (S0, $\bar{K}=23.5$), $3.29\times$ (S1, $\bar{K}=13.6$), $3.20\times$ (S2, $\bar{K}=8.8$), and $1.26\times$ (S3, $\bar{K}=5.4$), before converging to $1.00\times$ at S4 ($\bar{K}=1.01$). Under coarse $P_{\max}=1024$, Stage~0 stays at $1.005\times$ ($H/\log K=0.99999$) and Stages~1--4 collapse to $K=1$. Inside BWSA at Stage~0 (Figure~\ref{fig:bwsa}), comparing short-horizon query $a_{t+0}$ against horizon-end query $a_{t+15}$ shows clear temporal specialization: $a_{t+0}$ focuses near the gripper fingers (red), while $a_{t+15}$ attends ahead to the target bowl and placement plate (blue).
+Across 100 LIBERO-Spatial frames (Figure~\ref{fig:selectivity}), fine windows $(128,64,32,16,32)$ reduced normalized entropy $H(\alpha)/\log K$ to $0.80$ at Stages~1--2 and yielded dominant-window peak ratios of $2.37\times$ (S0, $\bar{K}=23.5$), $3.29\times$ (S1, $\bar{K}=13.6$), $3.20\times$ (S2, $\bar{K}=8.8$), and $1.26\times$ (S3, $\bar{K}=5.4$), before converging to $1.00\times$ at S4 ($\bar{K}=1.01$). Under coarse $P_{\max}=1024$, Stage~0 stayed at $1.005\times$ ($H/\log K=0.99999$) and Stages~1--4 collapsed to $K=1$. Inside BWSA at Stage~0 (Figure~\ref{fig:bwsa}), comparing short-horizon query $a_{t+0}$ against horizon-end query $a_{t+15}$ showed clear temporal specialization: $a_{t+0}$ focused near the gripper fingers (red), whereas $a_{t+15}$ attended ahead toward the target bowl and placement plate (blue).
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.68\linewidth]{figures/fig_selectivity_by_stage.pdf}
-  \caption{Stage-wise \ext{M1} selectivity over 100 LIBERO-Spatial frames (mean $\pm$ std). Fine windows $(128,64,32,16,32)$ lower entropy to $0.80$ at S1--S2 and reach $3.29\times$ peak concentration, whereas coarse $P_{\max}=1024$ stays uniform and collapses to $K=1$ after S0.}
+  \includegraphics[width=0.76\linewidth]{figures/fig_selectivity_by_stage.pdf}
+  \caption{Stage-wise \ext{M1} selectivity over 100 LIBERO-Spatial frames (mean $\pm$ std; upper entropy error bars clipped at theoretical maximum $1.0$). Fine windows $(128,64,32,16,32)$ lowered entropy to $0.80$ at S1--S2 and reached $3.29\times$ peak concentration; coarse $P_{\max}=1024$ stayed uniform and collapsed to $K=1$ after S0. *At S4 ($\bar{K}=1.01$), normalized entropy is defined only on frames with $K>1$.}
   \label{fig:selectivity}
 \end{figure}
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.58\linewidth]{figures/fig_bwsa_action_horizon.png}
-  \caption{Internal Stage~0 BWSA attention on Task~0 ($t=6$) comparing short-term $a_{t+0}$ (left), long-term $a_{t+15}$ (center), and their difference (right) in 3D (top) and RGB (bottom): $a_{t+0}$ focuses near the gripper/grasp, whereas $a_{t+15}$ looks ahead toward the target bowl and placement region.}
+  \includegraphics[width=0.80\linewidth]{figures/fig_bwsa_action_horizon.png}
+  \caption{Internal Stage~0 BWSA attention on Task~0 ($t=6$) comparing short-term $a_{t+0}$ (left), long-term $a_{t+15}$ (center), and their difference $A(a_{t+0})-A(a_{t+15})$ (right) in 3D (top) and RGB (bottom). In the 3D plots, the green star marks the current end-effector position and the green/orange curve shows the executed/predicted future action trajectory. Short-term $a_{t+0}$ focuses near the gripper/grasp (red), while $a_{t+15}$ looks ahead toward the target bowl and placement region (blue).}
   \label{fig:bwsa}
 \end{figure}
 
-\subsection{Critical Discussion and Honest Limitations}
+\FloatBarrier
+
+\subsection{Critical Discussion and Limitations}
 \label{sec:discussion}
 
-Three observations from these experiments warrant closer scrutiny:
-
 \paragraph{1. Limits of test-time heuristics.}
-Phase~1 recovers shifted grasps (+6.0\,pts on matched 100-ep Object Shift) at one-sixth the query cost of $k=1$ control, yet threshold triggers cannot separate missed grasps from Action Noise jitter, causing premature retractions (54.0\% Combined). More fundamentally, a memoryless $L_2$ behavior-cloning policy lacks learned recovery primitives: once pushed outside the demonstration tube, re-querying a Markovian policy often repeats the same failing approach.
+TTR recovered shifted grasps (+6.0\,pts on the matched 100-episode Object Shift subset) at one-sixth the query cost of $k=1$ control, yet threshold triggers could not separate missed grasps from Action Noise jitter, causing premature retractions (54.0\% Combined). More fundamentally, a memoryless $L_2$ behavior-cloning policy lacks learned recovery primitives: once pushed outside the demonstration distribution, re-querying a Markovian policy often repeats the same failing approach.
 
 \paragraph{2. The warm-start confounder.}
-Our highest-scoring checkpoint (Final Model, 83.6\% mean, \texttt{ckpt-17040}) achieves its +6.5\,pt gain despite dormant \ext{M2} gates ($|\tanh(g)|\approx 9.4\times 10^{-5}$), beating the Active Gates checkpoint (80.9\% mean, \texttt{ckpt-10224}) whose 14 gates opened $\sim 100\times$. Two factors account for this: (i) the Uniform-LR run trained the PTv3 backbone longer (17,040 vs.\ 10,224 post-warm-up steps), improving in-domain adaptation; and (ii) activating \ext{M2} gates with fine windows shifts PTv3's internal features away from Concerto pretraining, likely needing longer Phase~2 convergence. Reporting both checkpoints separates extended backbone fine-tuning plus \ext{M1} from true \ext{M2} activation and Hilbert serialization locality (+8.0\,pts zero-shot on Object Shift).
+Our highest-scoring checkpoint (Final Model, 83.6\% mean, \texttt{ckpt-17040}) achieved its +6.5\,pt gain despite dormant \ext{M2} gates ($|\tanh(g)|\approx 9.4\times 10^{-5}$), outperforming the Active Gates checkpoint (80.9\% mean, \texttt{ckpt-10224}) whose 14 gates opened $\sim 100\times$. Two factors explain this gap: the Uniform-LR run trained the PTv3 backbone longer (17,040 vs.\ 10,224 post-warm-up steps), improving in-domain adaptation; and activating \ext{M2} gates with fine windows shifts PTv3's internal features away from Concerto pretraining, likely needing longer Phase~2 convergence. Reporting both checkpoints separates extended backbone fine-tuning plus \ext{M1} from true \ext{M2} activation and Hilbert serialization locality (+8.0\,pts zero-shot on Object Shift).
 
 \paragraph{3. Scope boundaries.}
-All experiments ran on one NVIDIA L4 (24\,GB) on LIBERO-Spatial with fixed third-person depth cameras. We did not evaluate RLBench-10Tasks or real robots, nor run a full 500-episode benchmark combining \ext{M3} Point-Dropout with two-phase differential LR (our standalone \ext{M3} run used uniform $\text{lr}=10^{-5}$ and confirmed the same gate dormancy). Like the original \textsc{PointACT}, all policies remain strictly Markovian without short-term temporal memory.
+All experiments ran on one NVIDIA L4 (24\,GB) on LIBERO-Spatial with fixed third-person depth cameras. We did not evaluate RLBench-10Tasks or real robots, nor run a full 500-episode benchmark combining \ext{M3} Point-Dropout with two-phase differential LR (the standalone \ext{M3} run used uniform $\text{lr}=10^{-5}$ and confirmed the same gate dormancy). Like the original \textsc{PointACT}, all policies remain Markovian (no temporal memory).
 
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
 
-We analyzed \textsc{PointACT}'s dual-system architecture, reproduced it on a single NVIDIA L4, stress-tested it across four MuJoCo perturbation regimes, and added three lightweight extensions (+36.1\,M parameters, +0.88\% of the 3.3\,B model). On LIBERO-Spatial, our \ext{M1+M2} extensions raise four-regime mean success from 77.1\% to 83.6\% (+6.5\,pts) and reach 98.4\% Nominal, while our mechanistic audit showed why zero-initialized cross-attention gates stall under uniform learning rates and how fine multi-scale windows plus two-phase differential optimization open all 14 gates and reach $3.29\times$ language-guided window selectivity.
+We reproduced \textsc{PointACT} on a single NVIDIA L4, evaluated it across four MuJoCo perturbation regimes, and added three lightweight extensions (+36.1\,M parameters, +0.88\% of the 3.3\,B model). On LIBERO-Spatial, \ext{M1+M2} raised four-regime mean success from 77.1\% to 83.6\% (+6.5\,pts) and reached 98.4\% Nominal. Our checkpoint audit also showed why uniform learning rates stall zero-initialized cross-attention gates, and how fine multi-scale windows with two-phase differential optimization open all 14 gates and yield $3.29\times$ language-guided window selectivity.
 
-Four next steps follow directly from our findings: (i) adding short-horizon temporal memory to break Markovian deadlocks; (ii) replacing hand-tuned backtrack thresholds with learned recovery via DAgger~\citep{ross2011dagger} or residual RL; (iii) pairing two-phase differential-LR training with \ext{M3} Point-Dropout and a wrist-mounted RGB-D camera against heavy self-occlusion; and (iv) training active-gate models over longer horizons and validating them on RLBench-10Tasks and physical hardware.
+Four next steps follow from these results: adding short-horizon temporal memory to resolve Markovian loops; replacing hand-tuned backtrack thresholds with learned recovery via DAgger~\citep{ross2011dagger} or residual RL; pairing two-phase differential-LR training with \ext{M3} Point-Dropout and a wrist-mounted RGB-D camera against heavy self-occlusion; and training active-gate models over longer horizons and validating them on RLBench-10Tasks and physical hardware.
 
 \section*{Declaration of LLM Use}
 
-During this project, we used large language models (Claude from Anthropic and Gemini from Google) to assist with structuring the report outline, debugging Python evaluation and Matplotlib visualization scripts, authoring the HTML/SVG architecture diagram in Figure~\ref{fig:arch}, and polishing academic English phrasing. No LLM generated experimental results, checkpoints, or benchmark metrics. All code, figures, and quantitative claims were verified directly by running our scripts against saved evaluation logs, checkpoint gate tensors, and CSV outputs, and every section was checked against recorded LIBERO-Spatial experiments. Experimental design, implementations, training runs, and scientific conclusions remain the sole responsibility of the author.
+During this project, I used large language models (Claude from Anthropic and Gemini from Google) to assist with structuring the report outline, debugging Python evaluation and Matplotlib visualization scripts, authoring the HTML/SVG architecture diagram in Figure~\ref{fig:arch}, and polishing academic English phrasing. No LLM generated experimental results, checkpoints, or benchmark metrics. I verified all code, figures, and quantitative claims directly against saved evaluation logs, checkpoint gate tensors, and CSV outputs, and checked every section against recorded LIBERO-Spatial experiments. Experimental design, implementations, training runs, and scientific conclusions remain the sole responsibility of the author.
 
 {\small
 \setlength{\bibsep}{2.5pt}

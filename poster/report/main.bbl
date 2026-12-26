@@ -57,10 +57,10 @@ Liu, B., Zhu, Y., Gao, C., Feng, Y., Liu, Q., Zhu, Y., and Stone, P.
 \newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)
   Datasets and Benchmarks Track}, 2023.
 
-\bibitem[Qu et~al.(2025)Qu, Song, Chen, Chen, Gao, Ye, Qi, Li, Zhao, Wang,
-  et~al.]{eo2025eo1}
-Qu, D., Song, H., Chen, Q., Chen, Z., Gao, X., Ye, X., Qi, M., Li, Y., Zhao,
-  D.~W., Wang, B., et~al.
+\bibitem[Qu et~al.(2025)Qu, Song, Chen, Chen, Gao, Wang, Ye, Lv, Shi, Ren,
+  Ruan, Yao, Yang, Bao, Zhao, and Li]{eo2025eo1}
+Qu, D., Song, H., Chen, Q., Chen, Z., Gao, X., Wang, D., Ye, X., Lv, Q., Shi,
+  M., Ren, G., Ruan, C., Yao, M., Yang, H., Bao, J., Zhao, B., and Li, X.
 \newblock {EO-1}: An open unified embodied foundation model for general robot
   control.
 \newblock \emph{arXiv preprint arXiv:2508.21112}, 2025.
